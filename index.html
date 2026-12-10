@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Cardiovascular System — Highlighter Flashcards</title>
+<style>
+  /* ============================================================
+     DESIGN TOKENS
+     ============================================================ */
+  :root{
+    --bg:            #FAF7FF;
+    --bg-alt:        #F1EAFE;
+    --surface:       #FFFFFF;
+    --surface-sunk:  #F5F0FF;
+    --ink:           #222222;
+    --ink-soft:      #6B6B6B;
+    --line:          #E6DDF5;
+    --rose:          #8B3FD9;
+    --rose-deep:     #6D28D9;
+    --rose-tint:     #EDE3FC;
+    --sage:          #8E8E8E;
+    --amber:         #F2A93B;
+    --focus:         #6D28D9;
+    --shadow:        0 1px 2px rgba(34,34,34,.04), 0 8px 24px -12px rgba(34,34,34,.18);
+    --radius-lg:     20px;
+    --radius-md:     14px;
+    --radius-sm:     9px;
+    /* A single sans-serif stack used everywhere — headings included — so
+       the typeface is identical on every device regardless of which
+       serif fonts happen to be installed. */
+    --serif:         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --sans:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --ease:          cubic-bezier(.22,.61,.36,1);
+
+    /* Type scale — a small, consistent set of sizes reused across the
+       whole interface instead of one-off values per component. */
+    --fs-display:    clamp(1.75rem, 4.2vw, 2.2rem);  /* page-level title (home) */
+    --fs-h2:         1.4rem;                          /* section headers (topic page, completion) */
+    --fs-card:       clamp(1.15rem, 3.2vw, 1.3rem);   /* flashcard question/answer focal text */
+    --fs-title:      1rem;                            /* card/item titles (topic, subtopic, brand) */
+    --fs-body:       .95rem;                          /* buttons, inputs, running text */
+    --fs-meta:       .8rem;                           /* meta lines, labels, pills */
+    --fs-small:      .75rem;                           /* smallest supporting text */
+    --fs-num:        1.4rem;                           /* emphasized numerals (stats, %) */
+  }
+  [data-theme="dark"]{
+    --bg:            #181520;
+    --bg-alt:        #211C2B;
+    --surface:       #231E2E;
+    --surface-sunk:  #1B1724;
+    --ink:           #F3F0F8;
+    --ink-soft:      #B5AEC2;
+    --line:          #382F48;
+    --rose:          #A66BFF;
+    --rose-deep:     #C4A1FF;
+    --rose-tint:     #2F2145;
+    --sage:          #A39FAE;
+    --amber:         #FFB84D;
+    --focus:         #C4A1FF;
+    --shadow:        0 1px 2px rgba(0,0,0,.3), 0 12px 28px -14px rgba(0,0,0,.6);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    transition:background .25s var(--ease), color .25s var(--ease);
+    min-height:100vh;
+    overflow-x:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  h1,h2,h3{ font-family:var(--serif); font-weight:600; margin:0; color:var(--ink); }
+  p{ margin:0; }
+  button{ font-family:inherit; }
+  ::selection{ background:var(--rose-tint); color:var(--ink); }
+
+  :focus-visible{
+    outline:2px solid var(--focus);
+    outline-offset:3px;
+    border-radius:6px;
+  }
+
+  .app{
+    max-width:900px;
+    margin:0 auto;
+    padding:20px 20px 40px;
+    width:100%;
+    flex:1;
+  }
+
+  /* ============================================================
+     TOP BAR
+     ============================================================ */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:14px 4px 22px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--serif);
+    font-size:var(--fs-title);
+    font-weight:700;
+    color:var(--ink);
+    letter-spacing:.2px;
+  }
+  .topbar-actions{ display:flex; align-items:center; gap:8px; }
+
+  .icon-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:40px; height:40px;
+    border-radius:50%;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
+  }
+  .icon-btn:hover{ background:var(--rose-tint); color:var(--rose-deep); }
+  .icon-btn:active{ transform:scale(.94); }
+
+  /* ============================================================
+     SEARCH
+     ============================================================ */
+  .search-wrap{
+    position:relative;
+    margin-bottom:26px;
+  }
+  .search-wrap svg{
+    position:absolute; left:16px; top:50%; transform:translateY(-50%);
+    color:var(--ink-soft); pointer-events:none;
+  }
+  .search-input{
+    width:100%;
+    padding:13px 16px 13px 44px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    font-size:var(--fs-body);
+    transition:border-color .18s var(--ease), box-shadow .18s var(--ease);
+  }
+  .search-input::placeholder{ color:var(--ink-soft); }
+  .search-input:focus{
+    border-color:var(--rose);
+    box-shadow:0 0 0 3px var(--rose-tint);
+    outline:none;
+  }
+  .search-results{
+    margin-top:10px;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .search-hit{
+    text-align:left;
+    padding:12px 14px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .search-hit:hover{ border-color:var(--rose); }
+  .search-hit .hit-path{ font-size:var(--fs-small); color:var(--ink-soft); }
+  .search-hit .hit-main{ font-size:var(--fs-body); color:var(--ink); }
+  .search-empty{ color:var(--ink-soft); font-size:var(--fs-body); padding:8px 4px; }
+
+  /* ============================================================
+     VIEW SWITCHING
+     ============================================================ */
+  .view{ display:none; animation:viewIn .32s var(--ease); }
+  .view.active{ display:block; }
+  @keyframes viewIn{
+    from{ opacity:0; transform:translateY(6px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .crumb{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .back-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:none;
+    color:var(--rose-deep);
+    font-size:var(--fs-meta);
+    cursor:pointer;
+    padding:8px 6px 8px 0;
+    border-radius:6px;
+  }
+  .back-btn:hover{ text-decoration:underline; }
+
+  /* ============================================================
+     HOME / DASHBOARD
+     ============================================================ */
+  .hero{
+    padding:8px 4px 28px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:28px;
+  }
+  .hero h1{
+    font-size:var(--fs-display);
+    line-height:1.1;
+  }
+  .hero .sub{
+    margin-top:10px;
+    color:var(--ink-soft);
+    font-size:var(--fs-body);
+    max-width:46ch;
+  }
+
+  .progress-panel{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:20px 22px;
+    margin-bottom:30px;
+    box-shadow:var(--shadow);
+  }
+  .progress-panel-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .progress-panel-head h2{ font-size:var(--fs-title); }
+  .progress-pct{
+    font-family:var(--serif);
+    font-size:var(--fs-num);
+    color:var(--rose-deep);
+  }
+  .bar-track{
+    height:8px;
+    border-radius:99px;
+    background:var(--bg-alt);
+    overflow:hidden;
+    margin-bottom:16px;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:99px;
+    background:linear-gradient(90deg, var(--rose), var(--rose-deep));
+    transition:width .5s var(--ease);
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+  }
+  .stat{
+    text-align:center;
+    padding:10px 6px;
+    border-radius:var(--radius-sm);
+    background:var(--surface-sunk);
+  }
+  .stat-num{ font-family:var(--serif); font-size:var(--fs-num); color:var(--ink); }
+  .stat-label{ font-size:var(--fs-small); color:var(--ink-soft); margin-top:2px; }
+
+  .section-label{
+    font-size:var(--fs-meta);
+    color:var(--ink-soft);
+    margin:0 0 14px 2px;
+  }
+
+  .topic-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+    gap:14px;
+  }
+  .topic-card, .sub-card{
+    text-align:left;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:18px 18px 16px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow:var(--shadow);
+    transition:transform .18s var(--ease), border-color .18s var(--ease);
+  }
+  .topic-card:hover, .sub-card:hover{
+    transform:translateY(-2px);
+    border-color:var(--rose);
+  }
+  .topic-name{ font-family:var(--serif); font-size:var(--fs-title); font-weight:700; color:var(--ink); }
+
+  /* Fixed, consistent gap between the "completed" status and the card
+     count — a constant gap rather than a stretchy space-between, so the
+     distance between the two values never grows or shrinks with card width. */
+  .topic-meta{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:var(--fs-meta);
+    color:var(--ink-soft);
+  }
+  .topic-meta .meta-pct{ color:var(--rose-deep); font-weight:600; }
+  .topic-meta .meta-done{ color:var(--sage); font-weight:600; }
+
+  .mini-track{
+    height:5px; border-radius:99px; background:var(--bg-alt); overflow:hidden; margin-top:2px;
+  }
+  .mini-fill{ height:100%; background:var(--rose); border-radius:99px; transition:width .4s var(--ease); }
+
+  /* ============================================================
+     TOPIC / SUBTOPIC VIEW
+     ============================================================ */
+  .topic-header{ margin-bottom:22px; }
+  .topic-header h2{ font-size:var(--fs-h2); }
+  .topic-header .sub{ color:var(--ink-soft); margin-top:6px; font-size:var(--fs-body); }
+
+  .sub-list{ display:flex; flex-direction:column; gap:10px; }
+  .sub-card-name{ font-family:var(--serif); font-size:var(--fs-title); font-weight:700; color:var(--ink); }
+
+  /* ============================================================
+     FLASHCARD VIEW
+     ============================================================ */
+  .study-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+    gap:12px;
+  }
+  .study-title{ font-size:var(--fs-meta); color:var(--ink-soft); }
+  .study-title strong{ color:var(--ink); font-weight:700; }
+  .counter-pill{
+    font-size:var(--fs-meta);
+    color:var(--rose-deep);
+    background:var(--rose-tint);
+    padding:4px 12px;
+    border-radius:99px;
+    white-space:nowrap;
+  }
+  .study-bar-track{
+    height:6px; border-radius:99px; background:var(--bg-alt); overflow:hidden; margin-bottom:26px;
+  }
+  .study-bar-fill{ height:100%; background:var(--rose); border-radius:99px; transition:width .35s var(--ease); }
+
+  .card-stage{
+    perspective:1400px;
+    margin-bottom:22px;
+  }
+  .flashcard{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:38px 30px;
+    min-height:280px;
+    display:flex;
+    flex-direction:column;
+    animation:cardIn .28s var(--ease);
+  }
+  @keyframes cardIn{
+    from{ opacity:0; transform:translateX(10px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  .card-face-label{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:.95rem;
+    letter-spacing:.03em;
+    color:var(--rose-deep);
+    margin-bottom:16px;
+    font-weight:600;
+  }
+  .card-face-label.answer{ color:var(--sage); }
+  .card-face-label .dot{
+    width:8px; height:8px; border-radius:50%; background:currentColor;
+  }
+  .card-text{
+    font-family:var(--serif);
+    font-size:var(--fs-card);
+    line-height:1.5;
+    color:var(--ink);
+    flex:1;
+  }
+  .answer-block{
+    margin-top:22px;
+    padding-top:20px;
+    border-top:1px dashed var(--line);
+    display:none;
+  }
+  .answer-block.shown{ display:block; animation:answerIn .3s var(--ease); }
+  @keyframes answerIn{
+    from{ opacity:0; transform:translateY(4px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .answer-text{
+    font-family:var(--serif);
+    font-size:var(--fs-card);
+    line-height:1.5;
+    color:var(--ink);
+  }
+
+  .card-actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .btn{
+    border:none;
+    border-radius:var(--radius-sm);
+    padding:14px 20px;
+    font-size:var(--fs-body);
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .12s var(--ease), background .18s var(--ease), box-shadow .18s var(--ease);
+    min-height:48px;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn-primary{
+    background:var(--rose-deep);
+    color:#fff;
+  }
+  .btn-primary:hover{ background:var(--rose); }
+  .btn-outline{
+    background:var(--surface);
+    color:var(--ink);
+    border:1px solid var(--line);
+  }
+  .btn-outline:hover{ border-color:var(--rose); color:var(--rose-deep); }
+
+  .judge-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .judge-row #markKnownBtn{ order:2; }
+  .judge-row #markReviewBtn{ order:1; }
+  .btn-known{
+    background:var(--surface);
+    border:1px solid var(--sage);
+    color:var(--sage);
+  }
+  .btn-known:hover{ background:color-mix(in srgb, var(--sage) 14%, var(--surface)); }
+  .btn-review{
+    background:var(--surface);
+    border:1px solid var(--amber);
+    color:var(--amber);
+  }
+  .btn-review:hover{ background:color-mix(in srgb, var(--amber) 14%, var(--surface)); }
+  .btn-known.active{ background:var(--sage); color:#fff; }
+  .btn-review.active{ background:var(--amber); color:#fff; }
+
+  .nav-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .btn-disabled{ opacity:.4; cursor:not-allowed; }
+
+  /* ============================================================
+     COMPLETION SCREEN
+     ============================================================ */
+  .complete-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    padding:40px 28px;
+    text-align:center;
+  }
+  .complete-badge{
+    width:64px; height:64px;
+    border-radius:50%;
+    background:var(--rose-tint);
+    color:var(--rose-deep);
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 18px;
+    font-family:var(--serif);
+    font-size:var(--fs-num);
+  }
+  .complete-card h2{ font-size:var(--fs-h2); margin-bottom:8px; }
+  .complete-card .sub{ color:var(--ink-soft); margin-bottom:26px; font-size:var(--fs-body); }
+  .complete-stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:28px;
+  }
+  .complete-actions{ display:flex; flex-direction:column; gap:10px; }
+
+  /* ============================================================
+     HISTORY (cards needing review)
+     ============================================================ */
+  .history-btn-wrap{ margin-top:22px; }
+  .history-list{ display:flex; flex-direction:column; gap:10px; }
+  .history-item{
+    text-align:left;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:16px 18px;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    box-shadow:var(--shadow);
+    transition:transform .18s var(--ease), border-color .18s var(--ease);
+  }
+  .history-item:hover{ transform:translateY(-2px); border-color:var(--amber); }
+  .history-item .hist-path{ font-size:var(--fs-small); color:var(--ink-soft); }
+  .history-item .hist-q{ font-size:var(--fs-body); color:var(--ink); line-height:1.4; }
+  .history-empty{
+    color:var(--ink-soft);
+    font-size:var(--fs-body);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:24px 18px;
+    text-align:center;
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .site-footer{
+    margin-top:auto;
+    padding:26px 20px 30px;
+    text-align:center;
+    border-top:1px solid var(--line);
+  }
+  .site-footer p{
+    font-size:var(--fs-meta);
+    color:var(--ink-soft);
+  }
+
+  /* ============================================================
+     RESPONSIVE
+     ============================================================ */
+  @media (min-width: 640px){
+    .app{ padding:28px 32px 40px; }
+    .judge-row, .nav-row{ grid-template-columns:1fr 1fr; }
+    .card-actions{ flex-direction:column; }
+    .flashcard{ padding:48px 44px; min-height:320px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.001ms !important; transition-duration:.001ms !important; }
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ TOP BAR ============ -->
+  <div class="topbar">
+    <div class="brand">
+      <span>Highlighter Flashcards</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============ HOME VIEW ============ -->
+  <section class="view active" id="view-home" aria-labelledby="homeTitle">
+
+    <div class="hero">
+      <h1 id="homeTitle">Cardiovascular System</h1>
+      <p class="sub">Test your knowledge and strengthen your understanding through active recall.</p>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <input type="search" class="search-input" id="searchInput" placeholder="Search topics, subtopics, or flashcards…" aria-label="Search flashcards">
+      <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <div class="progress-panel">
+      <div class="progress-panel-head">
+        <h2>Your Progress</h2>
+        <span class="progress-pct" id="overallPct">0%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="overallBar" style="width:0%"></div></div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-num" id="statTopicsDone">0</div><div class="stat-label">Topics completed</div></div>
+        <div class="stat"><div class="stat-num" id="statReviewed">0</div><div class="stat-label">Cards reviewed</div></div>
+        <div class="stat"><div class="stat-num" id="statNeedReview">0</div><div class="stat-label">Need review</div></div>
+      </div>
+    </div>
+
+    <p class="section-label">Topics</p>
+    <div class="topic-grid" id="topicGrid"></div>
+
+    <div class="history-btn-wrap">
+      <button class="btn btn-outline" id="viewHistoryBtn" type="button" style="width:100%;">View History — Cards Needing Review</button>
+    </div>
+  </section>
+
+  <!-- ============ TOPIC VIEW (subtopics) ============ -->
+  <section class="view" id="view-topic" aria-labelledby="topicTitle">
+    <div class="crumb">
+      <button class="back-btn" id="backToHome" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to topics
+      </button>
+    </div>
+    <div class="topic-header">
+      <h2 id="topicTitle">Topic</h2>
+      <p class="sub" id="topicSub"></p>
+    </div>
+    <p class="section-label">Subtopics</p>
+    <div class="sub-list" id="subList"></div>
+  </section>
+
+  <!-- ============ STUDY VIEW (flashcards) ============ -->
+  <section class="view" id="view-study" aria-labelledby="studySubtitle">
+    <div class="crumb">
+      <button class="back-btn" id="backToTopic" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back
+      </button>
+    </div>
+
+    <div class="study-head">
+      <div class="study-title">Studying <strong id="studySubtitle">Subtopic</strong></div>
+      <div class="counter-pill" id="cardCounter">Card 1 of 1</div>
+    </div>
+    <div class="study-bar-track"><div class="study-bar-fill" id="studyBar" style="width:0%"></div></div>
+
+    <div class="card-stage">
+      <div class="flashcard" id="flashcard">
+        <span class="card-face-label"><span class="dot"></span>Question</span>
+        <div class="card-text" id="questionText">—</div>
+        <div class="answer-block" id="answerBlock">
+          <span class="card-face-label answer"><span class="dot"></span>Answer</span>
+          <div class="answer-text" id="answerText">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-actions">
+      <button class="btn btn-primary" id="showAnswerBtn" type="button" style="width:100%;">Show Answer</button>
+
+      <div class="judge-row" id="judgeRow" style="display:none;">
+        <button class="btn btn-known" id="markKnownBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Known
+        </button>
+        <button class="btn btn-review" id="markReviewBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8V13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.2" r="1" fill="currentColor"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+          Needs Review
+        </button>
+      </div>
+
+      <div class="nav-row" id="navRow" style="display:none;">
+        <button class="btn btn-outline" id="prevBtn" type="button">Previous</button>
+        <button class="btn btn-outline" id="nextBtn" type="button">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY VIEW (cards needing review) ============ -->
+  <section class="view" id="view-history" aria-labelledby="historyTitle">
+    <div class="crumb">
+      <button class="back-btn" id="backToHomeFromHistory" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Back to topics
+      </button>
+    </div>
+    <div class="topic-header">
+      <h2 id="historyTitle">Cards Needing Review</h2>
+      <p class="sub" id="historySub"></p>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <!-- ============ COMPLETION VIEW ============ -->
+  <section class="view" id="view-complete" aria-labelledby="completeTitle">
+    <div class="complete-card">
+      <div class="complete-badge">✓</div>
+      <h2 id="completeTitle">Topic Completed</h2>
+      <p class="sub" id="completeSub">Nice work — here's how it went.</p>
+      <div class="complete-stats">
+        <div class="stat"><div class="stat-num" id="cReviewed">0</div><div class="stat-label">Reviewed</div></div>
+        <div class="stat"><div class="stat-num" id="cKnown">0</div><div class="stat-label">Known</div></div>
+        <div class="stat"><div class="stat-num" id="cReview">0</div><div class="stat-label">Need review</div></div>
+      </div>
+      <div class="bar-track" style="margin-bottom:24px;"><div class="bar-fill" id="completePct" style="width:0%"></div></div>
+      <div class="complete-actions">
+        <button class="btn btn-primary" id="reviewAgainBtn" type="button">Review Again</button>
+        <button class="btn btn-outline" id="backToTopicsBtn" type="button">Back to Topics</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="site-footer">
+  <p>© 2026 Highlighter Flashcards. All rights reserved.</p>
+  <p id="storageNote" style="display:none; margin-top:8px; color:var(--amber);">Your browser is blocking storage here, so progress and your last card are kept only until this tab is closed. Open the file in a regular browser (Chrome / Safari) to save them permanently.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================================================
+     1. DATA — system → topics → subtopics → flashcards
+     ============================================================ */
+  const DATA = {
+    system: "Cardiovascular System",
+    topics: [
+      {
+        id: "congenital",
+        name: "Congenital Cardiac Disorders",
+        subtopics: [
+          { id: "congenital-0", name: "Congenital Heart Disease: Overview", cards: [
+            {"id": "congenital-0-c1", "question": "What is the incidence of congenital heart disease?", "answer": "About 8 per 1000 live births."},
+            {"id": "congenital-0-c2", "question": "What proportion of stillborn infants have a cardiac anomaly?", "answer": "About 1 in 10."},
+            {"id": "congenital-0-c3", "question": "What is the most common congenital heart disease?", "answer": "Ventricular septal defect, about 30%."},
+            {"id": "congenital-0-c4", "question": "What is the most common cyanotic heart disease in childhood?", "answer": "Tetralogy of Fallot."},
+            {"id": "congenital-0-c5", "question": "What is the most common cyanotic heart disease presenting in the neonatal period?", "answer": "Transposition of the great arteries."},
+            {"id": "congenital-0-c6", "question": "What is the usual cause of congenital heart disease?", "answer": "Multifactorial inheritance."},
+            {"id": "congenital-0-c7", "question": "What is the approximate recurrence risk when a sibling, father or mother has congenital heart disease?", "answer": "Sibling 4%, father 6%, mother 9%."},
+            {"id": "congenital-0-c8", "question": "Which cardiac lesions are classic for congenital rubella?", "answer": "Patent ductus arteriosus and peripheral pulmonary stenosis."},
+            {"id": "congenital-0-c9", "question": "Which cardiac lesions are associated with maternal diabetes?", "answer": "Hypertrophic cardiomyopathy, ventricular septal defect and transposition of the great arteries."},
+            {"id": "congenital-0-c10", "question": "Which fetal cardiac complication is caused by maternal lupus antibodies?", "answer": "Congenital complete heart block."},
+            {"id": "congenital-0-c11", "question": "Which cardiac anomaly is classically associated with maternal lithium use?", "answer": "Ebstein anomaly."},
+            {"id": "congenital-0-c12", "question": "Which cardiac lesions occur in fetal alcohol syndrome?", "answer": "ASD, VSD and tetralogy of Fallot."},
+            {"id": "congenital-0-c13", "question": "Which cardiac lesions are associated with fetal warfarin exposure?", "answer": "Pulmonary stenosis and patent ductus arteriosus."},
+            {"id": "congenital-0-c14", "question": "What is the characteristic cardiac lesion of Down syndrome?", "answer": "Atrioventricular septal defect."},
+            {"id": "congenital-0-c15", "question": "Which cardiac lesions are common in trisomy 18 and trisomy 13?", "answer": "VSD, ASD, PDA and complex defects, in most affected infants."},
+            {"id": "congenital-0-c16", "question": "Which cardiac lesions are associated with Turner syndrome?", "answer": "Bicuspid aortic valve and coarctation of the aorta."},
+            {"id": "congenital-0-c17", "question": "Which cardiac lesions are associated with Noonan syndrome?", "answer": "Dysplastic pulmonary valve stenosis, hypertrophic cardiomyopathy and ASD."},
+            {"id": "congenital-0-c18", "question": "Which cardiac lesion is typical of Alagille syndrome?", "answer": "Peripheral pulmonary artery stenosis."},
+            {"id": "congenital-0-c19", "question": "Which cardiac lesion is typical of Williams syndrome?", "answer": "Supravalvular aortic stenosis."},
+            {"id": "congenital-0-c20", "question": "Which cardiac lesions are associated with DiGeorge syndrome?", "answer": "Interrupted aortic arch, truncus arteriosus and tetralogy of Fallot."},
+            {"id": "congenital-0-c21", "question": "Which cardiac abnormality occurs in Kartagener syndrome?", "answer": "Dextrocardia."},
+            {"id": "congenital-0-c22", "question": "Which cardiovascular lesions occur in Marfan syndrome?", "answer": "Aortic root dilatation, aortic dissection and mitral valve prolapse."},
+            {"id": "congenital-0-c23", "question": "What are the main left to right shunt lesions?", "answer": "VSD, ASD, PDA and atrioventricular septal defect."},
+            {"id": "congenital-0-c24", "question": "What are the main obstructive acyanotic lesions?", "answer": "Aortic stenosis, pulmonary stenosis and coarctation of the aorta."},
+            {"id": "congenital-0-c25", "question": "What are the main cyanotic congenital heart diseases?", "answer": "Tetralogy of Fallot, TGA, tricuspid atresia, truncus arteriosus, TAPVR, pulmonary atresia, single ventricle, hypoplastic left heart and Ebstein anomaly."},
+            {"id": "congenital-0-c26", "question": "What are the common presentations of congenital heart disease?", "answer": "Antenatal detection, murmur, cyanosis, heart failure, shock, faltering growth, chest infections, arrhythmia, or no symptoms."}
+          ] },
+          { id: "congenital-1", name: "Cyanotic Congenital Heart Diseases", cards: [
+            {"id": "congenital-1-c1", "question": "Where is peripheral cyanosis seen?", "answer": "Hands, feet, around the mouth, nose tip and ear lobes."},
+            {"id": "congenital-1-c2", "question": "What causes peripheral cyanosis with normal arterial saturation?", "answer": "Cold, shock or low cardiac output."},
+            {"id": "congenital-1-c3", "question": "Where is central cyanosis best assessed?", "answer": "Tongue and mucous membranes."},
+            {"id": "congenital-1-c4", "question": "At what level of reduced haemoglobin does central cyanosis appear?", "answer": "Above 5 g/dL."},
+            {"id": "congenital-1-c5", "question": "How does anaemia affect the detection of cyanosis?", "answer": "It makes cyanosis less obvious."},
+            {"id": "congenital-1-c6", "question": "How is the hyperoxia test performed?", "answer": "Give 100% oxygen for 10 minutes and measure right radial arterial PaO2."},
+            {"id": "congenital-1-c7", "question": "What hyperoxia test result suggests cyanotic heart disease?", "answer": "PaO2 remaining below 113 mmHg (15 kPa), after lung disease and pulmonary hypertension are considered."},
+            {"id": "congenital-1-c8", "question": "Why is arterial blood gas needed for the hyperoxia test?", "answer": "Pulse oximetry is not reliable enough at high oxygen levels."},
+            {"id": "congenital-1-c9", "question": "What is the immediate management of suspected duct-dependent cyanotic disease?", "answer": "Support airway, breathing and circulation, start prostaglandin E and obtain urgent cardiology assessment."},
+            {"id": "congenital-1-c10", "question": "What is the usual starting dose of prostaglandin in suspected duct-dependent cyanotic disease?", "answer": "5 to 10 nanograms/kg/min, titrated to response."},
+            {"id": "congenital-1-c11", "question": "What are the adverse effects of prostaglandin infusion?", "answer": "Apnoea, fever, flushing, hypotension, jitteriness and seizures."},
+            {"id": "congenital-1-c12", "question": "What are the four components of tetralogy of Fallot?", "answer": "Large VSD, right ventricular outflow obstruction, overriding aorta and right ventricular hypertrophy."},
+            {"id": "congenital-1-c13", "question": "What is the most common level of outflow obstruction in Fallot?", "answer": "Infundibular."},
+            {"id": "congenital-1-c14", "question": "What determines the severity of cyanosis in Fallot?", "answer": "The degree of right ventricular outflow obstruction."},
+            {"id": "congenital-1-c15", "question": "When does cyanosis usually appear in Fallot?", "answer": "Gradually during infancy, often after 3 to 6 months."},
+            {"id": "congenital-1-c16", "question": "When does Fallot cause early neonatal cyanosis?", "answer": "When severe outflow obstruction makes pulmonary flow duct dependent."},
+            {"id": "congenital-1-c17", "question": "What are the general signs of long-standing Fallot?", "answer": "Central cyanosis, clubbing and faltering growth."},
+            {"id": "congenital-1-c18", "question": "What are the precordial findings in Fallot?", "answer": "Ejection systolic murmur at the left sternal edge, single second sound and right ventricular heave."},
+            {"id": "congenital-1-c19", "question": "What is a hypercyanotic spell?", "answer": "An acute fall in pulmonary blood flow with worsening cyanosis, often from infundibular spasm."},
+            {"id": "congenital-1-c20", "question": "When do hypercyanotic spells typically occur?", "answer": "In the morning, or with crying, feeding or exertion."},
+            {"id": "congenital-1-c21", "question": "What are the features of a severe hypercyanotic spell?", "answer": "Rapid deep breathing, inconsolable crying, pallor, acidosis, seizures, loss of consciousness or death."},
+            {"id": "congenital-1-c22", "question": "What happens to the murmur during a hypercyanotic spell?", "answer": "It becomes softer or disappears."},
+            {"id": "congenital-1-c23", "question": "Why does squatting relieve a hypercyanotic spell?", "answer": "It raises systemic vascular resistance and so increases pulmonary blood flow."},
+            {"id": "congenital-1-c24", "question": "What is the classic chest X-ray of Fallot?", "answer": "Boot-shaped heart with uplifted apex."},
+            {"id": "congenital-1-c25", "question": "What are the lung fields and pulmonary artery segment like in Fallot?", "answer": "Oligaemic lungs with a concave pulmonary artery segment."},
+            {"id": "congenital-1-c26", "question": "What are the ECG and blood count findings in an older child with Fallot?", "answer": "Right ventricular hypertrophy and polycythaemia."},
+            {"id": "congenital-1-c27", "question": "What is the diagnostic investigation for Fallot?", "answer": "Echocardiography."},
+            {"id": "congenital-1-c28", "question": "When is catheterisation, CT or MRI needed in Fallot?", "answer": "To define coronary or pulmonary artery anatomy not clear on echocardiography."},
+            {"id": "congenital-1-c29", "question": "What are the first measures in a hypercyanotic spell?", "answer": "Calm the child, use the knee-chest position and give oxygen."},
+            {"id": "congenital-1-c30", "question": "Which drug and dose are used for sedation and pain relief in a hypercyanotic spell?", "answer": "Morphine 0.1 mg/kg."},
+            {"id": "congenital-1-c31", "question": "Why is intravenous fluid given during a hypercyanotic spell?", "answer": "To increase right ventricular preload and pulmonary flow."},
+            {"id": "congenital-1-c32", "question": "What is the role of propranolol in a hypercyanotic spell?", "answer": "It relieves infundibular spasm, given slowly at about 0.1 mg/kg IV."},
+            {"id": "congenital-1-c33", "question": "Why is phenylephrine used in a refractory hypercyanotic spell?", "answer": "It raises systemic vascular resistance and reduces right to left shunting."},
+            {"id": "congenital-1-c34", "question": "Why is sodium bicarbonate given in a prolonged hypercyanotic spell?", "answer": "To correct metabolic acidosis."},
+            {"id": "congenital-1-c35", "question": "What is the last-line support for a refractory hypercyanotic spell?", "answer": "Intubation and ventilation, with emergency surgery if needed."},
+            {"id": "congenital-1-c36", "question": "What is a modified Blalock-Taussig shunt?", "answer": "A tube graft from the subclavian or innominate artery to the pulmonary artery to increase pulmonary flow."},
+            {"id": "congenital-1-c37", "question": "Which vessels are joined in the Waterston and Potts shunts?", "answer": "Waterston joins the ascending aorta to the right pulmonary artery; Potts joins the descending aorta to the left pulmonary artery."},
+            {"id": "congenital-1-c38", "question": "What is the definitive treatment of Fallot and when is it done?", "answer": "VSD closure and relief of outflow obstruction, usually at about 6 months."},
+            {"id": "congenital-1-c39", "question": "What causes polycythaemia in Fallot?", "answer": "Hypoxaemia increases erythropoietin production."},
+            {"id": "congenital-1-c40", "question": "Why are children with Fallot prone to brain abscess?", "answer": "Right to left shunting bypasses the pulmonary filter."},
+            {"id": "congenital-1-c41", "question": "What neurological vascular complications occur in Fallot?", "answer": "Cerebral thrombosis and infarction from polycythaemia, dehydration or severe spells."},
+            {"id": "congenital-1-c42", "question": "Which other complications occur in unrepaired Fallot?", "answer": "Endocarditis, spells, faltering growth and, rarely, heart failure."},
+            {"id": "congenital-1-c43", "question": "What is the anatomical abnormality in TGA?", "answer": "The aorta arises from the right ventricle and the pulmonary artery from the left ventricle."},
+            {"id": "congenital-1-c44", "question": "Why is mixing essential in TGA?", "answer": "The systemic and pulmonary circulations run in parallel."},
+            {"id": "congenital-1-c45", "question": "Through which routes can mixing occur in TGA?", "answer": "Foramen ovale or ASD, VSD and ductus arteriosus."},
+            {"id": "congenital-1-c46", "question": "What are the main types of TGA?", "answer": "Isolated, with VSD, with VSD and pulmonary stenosis, and congenitally corrected (L-TGA) with ventricular inversion."},
+            {"id": "congenital-1-c47", "question": "Why does TGA often present on the second day of life?", "answer": "Ductal closure markedly reduces mixing."},
+            {"id": "congenital-1-c48", "question": "What are the auscultatory findings in isolated TGA?", "answer": "Loud single second sound, usually with no murmur."},
+            {"id": "congenital-1-c49", "question": "What is the classic chest X-ray of TGA?", "answer": "\"Egg on side\" heart with narrow mediastinum and increased pulmonary markings."},
+            {"id": "congenital-1-c50", "question": "What do the ECG and echocardiogram show in TGA?", "answer": "ECG is usually normal, and echocardiography is diagnostic."},
+            {"id": "congenital-1-c51", "question": "What is the first-line drug for a cyanosed neonate with TGA?", "answer": "Prostaglandin E infusion."},
+            {"id": "congenital-1-c52", "question": "What is the Rashkind procedure?", "answer": "Balloon atrial septostomy to improve mixing."},
+            {"id": "congenital-1-c53", "question": "What is the definitive operation for TGA and when is it performed?", "answer": "Arterial switch, usually within the first 2 weeks of life."},
+            {"id": "congenital-1-c54", "question": "What is the circulation in tricuspid atresia?", "answer": "Blood passes from the right atrium through an ASD to the left atrium and left ventricle."},
+            {"id": "congenital-1-c55", "question": "What is the characteristic ECG in tricuspid atresia?", "answer": "Left or superior axis deviation with left ventricular hypertrophy."},
+            {"id": "congenital-1-c56", "question": "What is the initial management of cyanosed tricuspid atresia?", "answer": "Prostaglandin, with septostomy if the atrial communication is restrictive."},
+            {"id": "congenital-1-c57", "question": "What are the staged operations for single ventricle physiology such as tricuspid atresia?", "answer": "Shunt or pulmonary artery banding, then Glenn, then Fontan."},
+            {"id": "congenital-1-c58", "question": "How does pulmonary atresia present?", "answer": "Early duct-dependent cyanosis, often with little or no murmur."},
+            {"id": "congenital-1-c59", "question": "What is the management of pulmonary atresia?", "answer": "Prostaglandin, then a palliative shunt or surgical repair according to anatomy."},
+            {"id": "congenital-1-c60", "question": "What is truncus arteriosus?", "answer": "A single arterial trunk supplying the aorta, pulmonary and coronary arteries, with a VSD."},
+            {"id": "congenital-1-c61", "question": "How is truncus arteriosus treated?", "answer": "Surgical repair in early infancy."},
+            {"id": "congenital-1-c62", "question": "What is a double inlet left ventricle?", "answer": "Both atria drain into one dominant left ventricle."},
+            {"id": "congenital-1-c63", "question": "What is the defect in Ebstein anomaly?", "answer": "Downward displacement of the tricuspid valve with a large right atrium and small functional right ventricle."},
+            {"id": "congenital-1-c64", "question": "What are the main clinical features of Ebstein anomaly?", "answer": "Variable cyanosis, tricuspid regurgitation murmur and supraventricular tachycardia."},
+            {"id": "congenital-1-c65", "question": "What is the chest X-ray appearance of severe Ebstein anomaly?", "answer": "Massive box-shaped heart with oligaemic lungs."},
+            {"id": "congenital-1-c66", "question": "What is the management of Ebstein anomaly?", "answer": "Supportive care, prostaglandin in severe neonates, antiarrhythmics and surgery in selected cases."},
+            {"id": "congenital-1-c67", "question": "What is TAPVR?", "answer": "All pulmonary veins drain into the systemic venous circulation instead of the left atrium."},
+            {"id": "congenital-1-c68", "question": "What is the most common type of TAPVR?", "answer": "Supracardiac, about 50%."},
+            {"id": "congenital-1-c69", "question": "Where do the veins drain in cardiac and infracardiac TAPVR?", "answer": "Cardiac drains to the coronary sinus or right atrium; infracardiac drains to the portal vein, ductus venosus, hepatic veins or inferior vena cava."},
+            {"id": "congenital-1-c70", "question": "Which communication is essential for survival in TAPVR?", "answer": "An ASD or patent foramen ovale."},
+            {"id": "congenital-1-c71", "question": "What is the classic chest X-ray of supracardiac TAPVR?", "answer": "Snowman appearance."},
+            {"id": "congenital-1-c72", "question": "Which type of TAPVR is usually obstructed and presents as an emergency?", "answer": "Infracardiac."},
+            {"id": "congenital-1-c73", "question": "What is the definitive treatment of TAPVR?", "answer": "Surgical correction, urgently if obstructed."},
+            {"id": "congenital-1-c74", "question": "What are the features of hypoplastic left heart syndrome?", "answer": "Small left ventricle and ascending aorta with mitral and aortic stenosis or atresia."},
+            {"id": "congenital-1-c75", "question": "How does hypoplastic left heart syndrome present?", "answer": "Early collapse, acidosis and weak or absent pulses as the duct closes."},
+            {"id": "congenital-1-c76", "question": "What is the management of hypoplastic left heart syndrome?", "answer": "Prostaglandin and support, then staged repair beginning with the Norwood operation, or transplantation."}
+          ] },
+          { id: "congenital-2", name: "Acyanotic Congenital Heart Diseases", cards: [
+            {"id": "congenital-2-c1", "question": "What is a ventricular septal defect?", "answer": "A defect in the interventricular septum."},
+            {"id": "congenital-2-c2", "question": "What is the most common anatomical type of VSD?", "answer": "Perimembranous, about 70%."},
+            {"id": "congenital-2-c3", "question": "What is the \"Swiss cheese\" VSD?", "answer": "Multiple muscular defects."},
+            {"id": "congenital-2-c4", "question": "How is VSD size defined?", "answer": "Small defects are smaller than the aortic valve (about 3 mm or less), and large defects are as large as it or larger."},
+            {"id": "congenital-2-c5", "question": "What determines the degree of shunting in VSD?", "answer": "Defect size and the pressure difference between the two circulations."},
+            {"id": "congenital-2-c6", "question": "Why do symptoms of a large VSD appear after the first week of life?", "answer": "Pulmonary vascular resistance falls, which increases the left to right shunt."},
+            {"id": "congenital-2-c7", "question": "How does a small VSD usually present?", "answer": "As an incidental murmur in a thriving, asymptomatic child."},
+            {"id": "congenital-2-c8", "question": "What is the murmur of a small VSD?", "answer": "A loud pansystolic murmur at the lower left sternal edge."},
+            {"id": "congenital-2-c9", "question": "What are the symptoms of a large VSD?", "answer": "Breathlessness, sweating with feeds, faltering growth and recurrent chest infections."},
+            {"id": "congenital-2-c10", "question": "Why may a large VSD produce a soft murmur or none?", "answer": "There is little pressure difference between the ventricles."},
+            {"id": "congenital-2-c11", "question": "Which flow murmur at the apex suggests a large VSD shunt?", "answer": "A mid-diastolic murmur from increased mitral flow."},
+            {"id": "congenital-2-c12", "question": "What does a loud pulmonary second sound indicate in VSD?", "answer": "Pulmonary hypertension."},
+            {"id": "congenital-2-c13", "question": "What do the chest X-ray and ECG show in a small VSD?", "answer": "Both are normal."},
+            {"id": "congenital-2-c14", "question": "What are the chest X-ray findings in a large VSD?", "answer": "Cardiomegaly, pulmonary plethora and pulmonary oedema."},
+            {"id": "congenital-2-c15", "question": "What is the characteristic ECG finding in a large VSD?", "answer": "Biventricular hypertrophy."},
+            {"id": "congenital-2-c16", "question": "What is the diagnostic investigation for VSD?", "answer": "Echocardiography with Doppler."},
+            {"id": "congenital-2-c17", "question": "What is the natural history of a small VSD?", "answer": "Most close spontaneously, especially muscular defects."},
+            {"id": "congenital-2-c18", "question": "What is the medical treatment of a large VSD with heart failure?", "answer": "Diuretics, ACE inhibitor and high-calorie feeding."},
+            {"id": "congenital-2-c19", "question": "When is a large VSD usually repaired surgically?", "answer": "At 3 to 6 months of age."},
+            {"id": "congenital-2-c20", "question": "What are the main complications of a large VSD?", "answer": "Heart failure, faltering growth, chest infections, endocarditis, arrhythmia and Eisenmenger syndrome."},
+            {"id": "congenital-2-c21", "question": "Which important complication can occur even with a small VSD?", "answer": "Infective endocarditis."},
+            {"id": "congenital-2-c22", "question": "What is Eisenmenger syndrome?", "answer": "Irreversible pulmonary vascular disease causing a left to right shunt to reverse into a right to left shunt."},
+            {"id": "congenital-2-c23", "question": "Which defects typically lead to Eisenmenger syndrome?", "answer": "Large untreated VSD, AVSD, PDA and, less often, ASD."},
+            {"id": "congenital-2-c24", "question": "When does Eisenmenger syndrome usually become clinically apparent?", "answer": "In the second or third decade."},
+            {"id": "congenital-2-c25", "question": "What are the main clinical features of Eisenmenger syndrome?", "answer": "Cyanosis, clubbing, dyspnoea, chest pain, haemoptysis and arrhythmias."},
+            {"id": "congenital-2-c26", "question": "What are the precordial findings in Eisenmenger syndrome?", "answer": "Right ventricular heave and a loud, palpable pulmonary second sound."},
+            {"id": "congenital-2-c27", "question": "What are the typical blood count and chest X-ray findings in Eisenmenger syndrome?", "answer": "Polycythaemia, and prominent central pulmonary arteries with peripheral oligaemia."},
+            {"id": "congenital-2-c28", "question": "What does the ECG show in Eisenmenger syndrome?", "answer": "Right ventricular hypertrophy and tall peaked P waves."},
+            {"id": "congenital-2-c29", "question": "What is the role of cardiac catheterisation in Eisenmenger syndrome?", "answer": "To measure pulmonary pressure and resistance and test vasodilator response."},
+            {"id": "congenital-2-c30", "question": "Which drugs are used to treat Eisenmenger syndrome?", "answer": "Sildenafil and endothelin receptor antagonists such as bosentan."},
+            {"id": "congenital-2-c31", "question": "What is the definitive surgical option in advanced Eisenmenger syndrome?", "answer": "Heart-lung transplantation."},
+            {"id": "congenital-2-c32", "question": "How is Eisenmenger syndrome prevented?", "answer": "Early surgical correction of large shunts in infancy."},
+            {"id": "congenital-2-c33", "question": "What is an atrial septal defect?", "answer": "A defect in the interatrial septum."},
+            {"id": "congenital-2-c34", "question": "Which sex is more commonly affected by ASD?", "answer": "Females."},
+            {"id": "congenital-2-c35", "question": "What is the most common type of ASD and where is it?", "answer": "Ostium secundum, in the central septum around the foramen ovale."},
+            {"id": "congenital-2-c36", "question": "What is an ostium primum ASD?", "answer": "A low septal defect near the atrioventricular valves, forming a partial AVSD."},
+            {"id": "congenital-2-c37", "question": "Which anomaly is associated with a sinus venosus ASD?", "answer": "Partial anomalous pulmonary venous return."},
+            {"id": "congenital-2-c38", "question": "How do most children with ASD present?", "answer": "Asymptomatically."},
+            {"id": "congenital-2-c39", "question": "What is the characteristic auscultatory finding of ASD?", "answer": "Wide, fixed splitting of the second heart sound."},
+            {"id": "congenital-2-c40", "question": "What causes the systolic murmur in ASD?", "answer": "Increased flow across the pulmonary valve, giving an ejection murmur at the upper left sternal edge."},
+            {"id": "congenital-2-c41", "question": "What causes a diastolic murmur in a large ASD?", "answer": "Increased flow across the tricuspid valve."},
+            {"id": "congenital-2-c42", "question": "Which additional murmur suggests a partial AVSD?", "answer": "An apical pansystolic murmur of atrioventricular valve regurgitation."},
+            {"id": "congenital-2-c43", "question": "What are the chest X-ray findings in a large ASD?", "answer": "Cardiomegaly, prominent pulmonary artery and plethora."},
+            {"id": "congenital-2-c44", "question": "What is the typical ECG of a secundum ASD?", "answer": "Right axis deviation with incomplete right bundle branch block."},
+            {"id": "congenital-2-c45", "question": "What is the typical ECG of a primum ASD?", "answer": "Superior (left) axis deviation with a right bundle branch block pattern."},
+            {"id": "congenital-2-c46", "question": "How is a significant secundum ASD treated?", "answer": "Transcatheter device closure at about 3 to 5 years."},
+            {"id": "congenital-2-c47", "question": "How is a primum ASD treated?", "answer": "Surgical repair at about 3 to 5 years."},
+            {"id": "congenital-2-c48", "question": "Which late complication of untreated ASD appears from the fourth decade?", "answer": "Atrial arrhythmia."},
+            {"id": "congenital-2-c49", "question": "Which congenital lesion carries negligible risk of infective endocarditis?", "answer": "Isolated secundum ASD."},
+            {"id": "congenital-2-c50", "question": "When is the ductus arteriosus considered persistent?", "answer": "When it remains open 1 month after the expected date of delivery."},
+            {"id": "congenital-2-c51", "question": "Which sex is more commonly affected by PDA?", "answer": "Females."},
+            {"id": "congenital-2-c52", "question": "What are the main risk factors for PDA?", "answer": "Prematurity, congenital rubella and perinatal hypoxia."},
+            {"id": "congenital-2-c53", "question": "What is the characteristic murmur of PDA?", "answer": "A continuous machinery murmur below the left clavicle."},
+            {"id": "congenital-2-c54", "question": "What is the character of the pulse in a large PDA?", "answer": "Bounding or collapsing."},
+            {"id": "congenital-2-c55", "question": "Why is the pulse pressure wide in PDA?", "answer": "Blood runs off from the aorta to the pulmonary artery in diastole, lowering diastolic pressure."},
+            {"id": "congenital-2-c56", "question": "What are the symptoms of a large PDA?", "answer": "Heart failure, faltering growth and recurrent chest infections."},
+            {"id": "congenital-2-c57", "question": "What do the chest X-ray and ECG show in a large PDA?", "answer": "Cardiomegaly with plethora, and left or later biventricular hypertrophy."},
+            {"id": "congenital-2-c58", "question": "What is the diagnostic investigation for PDA?", "answer": "Echocardiography."},
+            {"id": "congenital-2-c59", "question": "Which drugs are used to close a significant PDA in preterm infants?", "answer": "Ibuprofen, indomethacin or paracetamol."},
+            {"id": "congenital-2-c60", "question": "What are the main adverse effects of indomethacin used for PDA closure?", "answer": "Renal impairment, bleeding and gastrointestinal complications including necrotising enterocolitis."},
+            {"id": "congenital-2-c61", "question": "What is the preferred closure method for PDA in a term child?", "answer": "Transcatheter coil or occlusion device, usually at about 1 year."},
+            {"id": "congenital-2-c62", "question": "When is surgical ligation of a PDA used?", "answer": "When the duct is too large or anatomy and size are unsuitable for device closure, or medical therapy fails in a preterm infant."},
+            {"id": "congenital-2-c63", "question": "What are the complications of a large PDA?", "answer": "Heart failure, faltering growth, chest infections, endarteritis, arrhythmia and Eisenmenger syndrome."},
+            {"id": "congenital-2-c64", "question": "What is the other name for atrioventricular septal defect?", "answer": "Endocardial cushion defect."},
+            {"id": "congenital-2-c65", "question": "What are the components of a partial AVSD?", "answer": "Ostium primum ASD and an abnormal left atrioventricular valve."},
+            {"id": "congenital-2-c66", "question": "What are the components of a complete AVSD?", "answer": "Primum ASD, inlet VSD and a common five-leaflet atrioventricular valve."},
+            {"id": "congenital-2-c67", "question": "How does a complete AVSD present?", "answer": "Cyanosis at birth or heart failure at 2 to 3 weeks of age."},
+            {"id": "congenital-2-c68", "question": "How is complete AVSD often detected before symptoms?", "answer": "Antenatal ultrasound or routine echocardiography in Down syndrome."},
+            {"id": "congenital-2-c69", "question": "What is the typical ECG finding in AVSD?", "answer": "Superior QRS axis."},
+            {"id": "congenital-2-c70", "question": "What is the management of complete AVSD?", "answer": "Treat heart failure and repair surgically at 3 to 6 months."},
+            {"id": "congenital-2-c71", "question": "What is coarctation of the aorta?", "answer": "A localised narrowing of the aorta."},
+            {"id": "congenital-2-c72", "question": "What is the most common site of coarctation?", "answer": "Juxtaductal, just distal to the left subclavian artery."},
+            {"id": "congenital-2-c73", "question": "Which sex is more often affected by coarctation?", "answer": "Males."},
+            {"id": "congenital-2-c74", "question": "What is the most common cardiac lesion associated with coarctation?", "answer": "Bicuspid aortic valve."},
+            {"id": "congenital-2-c75", "question": "What are the haemodynamic effects of coarctation?", "answer": "Upper limb hypertension, low lower limb pressure, left ventricular hypertrophy and collateral formation."},
+            {"id": "congenital-2-c76", "question": "What is differential cyanosis in neonatal coarctation?", "answer": "A pink upper body and cyanosed lower body due to right to left ductal flow."},
+            {"id": "congenital-2-c77", "question": "When does critical coarctation typically present?", "answer": "In the first days of life as the duct closes."},
+            {"id": "congenital-2-c78", "question": "What are the signs of critical neonatal coarctation?", "answer": "Collapse, heart failure, weak or absent femoral pulses and metabolic acidosis."},
+            {"id": "congenital-2-c79", "question": "How does milder coarctation present in older children?", "answer": "Often asymptomatic, or with hypertension, headache, epistaxis or dizziness."},
+            {"id": "congenital-2-c80", "question": "What is the classic pulse sign of coarctation in older children?", "answer": "Radiofemoral delay."},
+            {"id": "congenital-2-c81", "question": "Which murmurs are heard in coarctation?", "answer": "Ejection systolic murmur at the upper sternal edge, and continuous collateral murmurs over the back."},
+            {"id": "congenital-2-c82", "question": "What blood pressure measurement is essential when coarctation is suspected?", "answer": "Blood pressure in all four limbs."},
+            {"id": "congenital-2-c83", "question": "What causes rib notching in coarctation?", "answer": "Enlarged intercostal collateral arteries, usually seen after about 6 years."},
+            {"id": "congenital-2-c84", "question": "What is the \"3 sign\" on chest X-ray?", "answer": "An indentation of the descending aorta at the coarctation with dilatation above and below."},
+            {"id": "congenital-2-c85", "question": "What does the ECG show in older children with coarctation?", "answer": "Left ventricular hypertrophy."},
+            {"id": "congenital-2-c86", "question": "Which investigations define the anatomy of coarctation?", "answer": "Echocardiography first, then CT or MR angiography or catheterisation."},
+            {"id": "congenital-2-c87", "question": "What is the immediate treatment of critical neonatal coarctation?", "answer": "Airway, breathing and circulation support, prostaglandin infusion and urgent surgical referral."},
+            {"id": "congenital-2-c88", "question": "How is coarctation treated in older children?", "answer": "Balloon angioplasty with or without stent, or surgical resection with anastomosis."},
+            {"id": "congenital-2-c89", "question": "What are the long-term complications of coarctation?", "answer": "Persistent hypertension, left ventricular failure, endocarditis, cerebral aneurysm haemorrhage and sudden death."},
+            {"id": "congenital-2-c90", "question": "What is the most common type of congenital aortic stenosis?", "answer": "Valvular, usually with a bicuspid valve."},
+            {"id": "congenital-2-c91", "question": "Which sex is more often affected by aortic stenosis?", "answer": "Males."},
+            {"id": "congenital-2-c92", "question": "What is the haemodynamic effect of aortic stenosis?", "answer": "Left ventricular pressure overload, hypertrophy and possible failure."},
+            {"id": "congenital-2-c93", "question": "What are the symptoms of severe aortic stenosis?", "answer": "Fatigue, exertional chest pain, syncope and sudden death."},
+            {"id": "congenital-2-c94", "question": "How does critical neonatal aortic stenosis present?", "answer": "Heart failure and shock."},
+            {"id": "congenital-2-c95", "question": "What is the pulse in severe aortic stenosis?", "answer": "Small volume and slow rising."},
+            {"id": "congenital-2-c96", "question": "What is the murmur of aortic stenosis?", "answer": "Ejection systolic at the upper right sternal edge, radiating to the neck, with a carotid thrill."},
+            {"id": "congenital-2-c97", "question": "Which added sound indicates a valvular cause of aortic stenosis?", "answer": "Apical ejection click."},
+            {"id": "congenital-2-c98", "question": "What are the ECG and diagnostic findings in significant aortic stenosis?", "answer": "Left ventricular hypertrophy on ECG, with echocardiography confirming severity."},
+            {"id": "congenital-2-c99", "question": "How is mild asymptomatic aortic stenosis managed?", "answer": "Regular clinical and echocardiographic follow-up."},
+            {"id": "congenital-2-c100", "question": "What is the first-line intervention for significant valvular aortic stenosis in children?", "answer": "Balloon valvuloplasty."},
+            {"id": "congenital-2-c101", "question": "What is the management of critical neonatal aortic stenosis?", "answer": "Prostaglandin and stabilisation, then urgent balloon valvuloplasty or surgical valvotomy."},
+            {"id": "congenital-2-c102", "question": "What are the main complications of aortic stenosis?", "answer": "Heart failure, endocarditis and sudden death."},
+            {"id": "congenital-2-c103", "question": "What is the most common type of pulmonary stenosis?", "answer": "Valvular."},
+            {"id": "congenital-2-c104", "question": "What is the haemodynamic effect of pulmonary stenosis?", "answer": "Right ventricular hypertrophy and, if severe, right heart failure."},
+            {"id": "congenital-2-c105", "question": "How do most children with pulmonary stenosis present?", "answer": "With an asymptomatic murmur."},
+            {"id": "congenital-2-c106", "question": "How does critical neonatal pulmonary stenosis present?", "answer": "Duct-dependent cyanosis with possible heart failure."},
+            {"id": "congenital-2-c107", "question": "What is the murmur of pulmonary stenosis?", "answer": "Ejection systolic at the upper left sternal edge, radiating to the back."},
+            {"id": "congenital-2-c108", "question": "Which other signs occur in pulmonary stenosis?", "answer": "Ejection click and, if severe, a right ventricular heave."},
+            {"id": "congenital-2-c109", "question": "What are the typical chest X-ray and ECG findings in pulmonary stenosis?", "answer": "Post-stenotic pulmonary artery dilatation, and right ventricular hypertrophy."},
+            {"id": "congenital-2-c110", "question": "What is the treatment of choice for significant valvular pulmonary stenosis?", "answer": "Transcatheter balloon valvuloplasty."}
+          ] }
+        ]
+      },
+      {
+        id: "murmurs",
+        name: "Murmurs",
+        subtopics: [
+          { id: "murmurs-1", name: "Murmurs", cards: [
+            {"id": "murmurs-1-c1", "question": "What produces a heart murmur?", "answer": "Turbulent blood flow."},
+            {"id": "murmurs-1-c2", "question": "What produces the first and second heart sounds?", "answer": "S1 is closure of the mitral and tricuspid valves, and S2 is closure of the aortic and pulmonary valves."},
+            {"id": "murmurs-1-c3", "question": "What is an innocent murmur?", "answer": "A murmur in a structurally normal heart."},
+            {"id": "murmurs-1-c4", "question": "How common are innocent murmurs in children?", "answer": "They occur in at least 30% of children."},
+            {"id": "murmurs-1-c5", "question": "Which conditions make an innocent murmur louder?", "answer": "High output states such as fever and anaemia."},
+            {"id": "murmurs-1-c6", "question": "What are the key features of an innocent murmur?", "answer": "Soft, systolic, short, localised to the left sternal edge, varies with posture, with no symptoms, thrill, radiation or abnormal heart sounds."},
+            {"id": "murmurs-1-c7", "question": "What is the most common innocent murmur in childhood?", "answer": "Still murmur."},
+            {"id": "murmurs-1-c8", "question": "What is the typical age, site and quality of Still murmur?", "answer": "Age 3 to 8 years, lower left sternal edge, vibratory or musical."},
+            {"id": "murmurs-1-c9", "question": "Which innocent murmur is continuous?", "answer": "Venous hum."},
+            {"id": "murmurs-1-c10", "question": "Where is a venous hum heard and how is it abolished?", "answer": "Below the clavicle; it disappears on lying flat or compressing the jugular vein."},
+            {"id": "murmurs-1-c11", "question": "What is the typical age and radiation of the peripheral pulmonary stenosis murmur?", "answer": "Newborns and young infants, radiating to the axillae and back."},
+            {"id": "murmurs-1-c12", "question": "What is a grade 1 murmur?", "answer": "Very faint, heard only with careful listening, without thrill."},
+            {"id": "murmurs-1-c13", "question": "How do grade 2 and grade 3 murmurs differ?", "answer": "Grade 2 is soft but readily heard, while grade 3 is moderately loud; neither has a thrill."},
+            {"id": "murmurs-1-c14", "question": "What is the lowest murmur grade associated with a thrill?", "answer": "Grade 4."},
+            {"id": "murmurs-1-c15", "question": "How do grade 5 and grade 6 murmurs differ?", "answer": "Grade 5 is heard with the stethoscope barely touching the chest, and grade 6 with it just off the chest."},
+            {"id": "murmurs-1-c16", "question": "What is the management of a typical innocent murmur?", "answer": "Reassurance."}
+          ] }
+        ]
+      },
+      {
+        id: "hf",
+        name: "Heart Failure and Myocardial Disorders",
+        subtopics: [
+          { id: "hf-1", name: "Heart Failure", cards: [
+            {"id": "hf-1-c1", "question": "What is heart failure?", "answer": "Inability of the heart to provide cardiac output sufficient for the body's metabolic needs."},
+            {"id": "hf-1-c2", "question": "What are the main causes of fetal heart failure?", "answer": "Severe anaemia such as Rh disease, SVT, VT and complete heart block."},
+            {"id": "hf-1-c3", "question": "What are the main causes of heart failure in preterm infants?", "answer": "Large PDA, VSD and fluid overload."},
+            {"id": "hf-1-c4", "question": "What is the main cardiac mechanism of heart failure in term neonates?", "answer": "Obstruction to systemic flow, such as critical coarctation, aortic stenosis, interrupted arch or hypoplastic left heart."},
+            {"id": "hf-1-c5", "question": "What is the most common cause of heart failure in infants?", "answer": "Large left to right shunts."},
+            {"id": "hf-1-c6", "question": "What are the important acquired causes of heart failure in older children?", "answer": "Rheumatic heart disease, myocarditis, cardiomyopathy, endocarditis and hypertension."},
+            {"id": "hf-1-c7", "question": "Which conditions cause high output heart failure?", "answer": "Anaemia, arteriovenous fistula and thyrotoxicosis."},
+            {"id": "hf-1-c8", "question": "What are the typical symptoms of heart failure in infants?", "answer": "Breathlessness and sweating with feeds, poor feeding, faltering growth and chest infections."},
+            {"id": "hf-1-c9", "question": "What are the four cardinal signs of heart failure in infants?", "answer": "Tachycardia, tachypnoea, tender hepatomegaly and cardiomegaly."},
+            {"id": "hf-1-c10", "question": "Which other signs support heart failure?", "answer": "Gallop rhythm, cool peripheries, sweating and basal crepitations."},
+            {"id": "hf-1-c11", "question": "Which adult signs of heart failure are uncommon in infancy?", "answer": "Ankle oedema, raised jugular venous pressure, orthopnoea and paroxysmal nocturnal dyspnoea."},
+            {"id": "hf-1-c12", "question": "What are the chest X-ray findings in heart failure?", "answer": "Cardiomegaly, upper lobe diversion, Kerley B lines, pulmonary oedema and pleural effusion."},
+            {"id": "hf-1-c13", "question": "Which tests are used to investigate heart failure?", "answer": "Echocardiography, ECG, natriuretic peptide, electrolytes, renal function and blood gas."},
+            {"id": "hf-1-c14", "question": "What are the initial supportive measures in acute heart failure?", "answer": "Semi-upright position, oxygen if hypoxaemic, monitoring and intensive care when needed."},
+            {"id": "hf-1-c15", "question": "What nutritional support is used in infants with heart failure?", "answer": "High-calorie feeds, by nasogastric tube if needed."},
+            {"id": "hf-1-c16", "question": "Why must oxygen be used cautiously in left to right shunts or duct-dependent lesions?", "answer": "It may lower pulmonary resistance or promote ductal closure."},
+            {"id": "hf-1-c17", "question": "What is the mechanism of furosemide?", "answer": "Inhibition of the Na-K-2Cl transporter in the loop of Henle."},
+            {"id": "hf-1-c18", "question": "What are the main adverse effects of furosemide?", "answer": "Hypokalaemia, hyponatraemia, hypovolaemia and metabolic alkalosis."},
+            {"id": "hf-1-c19", "question": "What are the main adverse effects of spironolactone?", "answer": "Hyperkalaemia and gynaecomastia."},
+            {"id": "hf-1-c20", "question": "What are the main adverse effects of ACE inhibitors?", "answer": "Cough, hypotension, renal impairment, hyperkalaemia, rash and neutropenia."},
+            {"id": "hf-1-c21", "question": "Which adverse effect is characteristic of long-term hydralazine?", "answer": "Drug-induced lupus."},
+            {"id": "hf-1-c22", "question": "What are the main actions of digoxin?", "answer": "Increased contractility and slowed atrioventricular conduction."},
+            {"id": "hf-1-c23", "question": "In which condition is digoxin contraindicated because of outflow obstruction?", "answer": "Hypertrophic obstructive cardiomyopathy."},
+            {"id": "hf-1-c24", "question": "Which drugs are used for inotropic support in cardiogenic shock?", "answer": "Dopamine, dobutamine, adrenaline and milrinone."},
+            {"id": "hf-1-c25", "question": "What is the mechanism of milrinone?", "answer": "Phosphodiesterase 3 inhibition, giving inotropy and vasodilation."},
+            {"id": "hf-1-c26", "question": "What is the role of beta blockers in heart failure?", "answer": "Selected stable chronic cases only, not acute decompensation."},
+            {"id": "hf-1-c27", "question": "What are the main complications of heart failure?", "answer": "Arrhythmia, thromboembolism, pulmonary oedema, chest infection, liver and renal dysfunction, electrolyte imbalance and faltering growth."},
+            {"id": "hf-1-c28", "question": "What are the gastrointestinal and neurological features of digoxin toxicity?", "answer": "Anorexia, vomiting, diarrhoea, headache and disturbed colour vision."},
+            {"id": "hf-1-c29", "question": "What is the most serious effect of digoxin toxicity?", "answer": "Cardiac arrhythmia."},
+            {"id": "hf-1-c30", "question": "Which factors increase the risk of digoxin toxicity?", "answer": "Hypokalaemia, hypomagnesaemia, hypercalcaemia, renal impairment, prematurity, myocarditis and drugs such as verapamil or amiodarone."},
+            {"id": "hf-1-c31", "question": "When should a serum digoxin level be measured?", "answer": "Suspected toxicity, accidental ingestion, renal impairment or poor response."},
+            {"id": "hf-1-c32", "question": "What is the initial management of digoxin toxicity?", "answer": "Stop digoxin, monitor ECG and correct electrolytes."},
+            {"id": "hf-1-c33", "question": "What is the specific antidote for severe digoxin toxicity?", "answer": "Digoxin-specific antibody fragments."},
+            {"id": "hf-1-c34", "question": "Which antiarrhythmics may be used for digoxin-induced ventricular arrhythmias?", "answer": "Lidocaine or phenytoin."}
+          ] },
+          { id: "hf-2", name: "Cardiomyopathies", cards: [
+            {"id": "hf-2-c1", "question": "What is the most common cardiomyopathy in children?", "answer": "Dilated cardiomyopathy."},
+            {"id": "hf-2-c2", "question": "What are the main causes of dilated cardiomyopathy?", "answer": "Idiopathic, post-viral, familial, metabolic, nutritional, systemic disease and muscular dystrophy."},
+            {"id": "hf-2-c3", "question": "What is the main functional defect in dilated cardiomyopathy?", "answer": "Systolic dysfunction."},
+            {"id": "hf-2-c4", "question": "What are the echocardiographic findings in dilated cardiomyopathy?", "answer": "Dilated, poorly contracting ventricle with thin walls."},
+            {"id": "hf-2-c5", "question": "How is dilated cardiomyopathy managed?", "answer": "Heart failure and arrhythmia treatment, with transplantation for refractory disease."},
+            {"id": "hf-2-c6", "question": "What is the usual inheritance of familial hypertrophic cardiomyopathy?", "answer": "Autosomal dominant, from sarcomere gene mutations."},
+            {"id": "hf-2-c7", "question": "Which secondary conditions cause cardiac hypertrophy in children?", "answer": "Maternal diabetes, Pompe disease, mucopolysaccharidosis, Fabry disease and Noonan syndrome."},
+            {"id": "hf-2-c8", "question": "What is the main functional defect in hypertrophic cardiomyopathy?", "answer": "Diastolic dysfunction from a stiff ventricle."},
+            {"id": "hf-2-c9", "question": "What are the important symptoms of hypertrophic cardiomyopathy?", "answer": "Often none, or dyspnoea, chest pain, syncope and sudden death."},
+            {"id": "hf-2-c10", "question": "What are the echocardiographic findings in hypertrophic cardiomyopathy?", "answer": "Thick ventricular wall with normal or increased ejection fraction."},
+            {"id": "hf-2-c11", "question": "What is the first-line drug in symptomatic hypertrophic cardiomyopathy?", "answer": "Beta blocker."},
+            {"id": "hf-2-c12", "question": "How is sudden death prevented in hypertrophic cardiomyopathy?", "answer": "Restrict high-intensity activity according to risk and implant a defibrillator in high-risk patients."},
+            {"id": "hf-2-c13", "question": "What are the causes of restrictive cardiomyopathy?", "answer": "Idiopathic, sarcoidosis, amyloidosis, mucopolysaccharidosis and malignancy."},
+            {"id": "hf-2-c14", "question": "What are the echocardiographic findings in restrictive cardiomyopathy?", "answer": "Normal or small ventricles with markedly dilated atria."},
+            {"id": "hf-2-c15", "question": "What is the management of restrictive cardiomyopathy?", "answer": "Cautious diuretics, anticoagulation, arrhythmia control and early transplant assessment."}
+          ] },
+          { id: "hf-3", name: "Myocarditis", cards: [
+            {"id": "hf-3-c1", "question": "What is myocarditis?", "answer": "Inflammation of the myocardium with myocyte injury or necrosis."},
+            {"id": "hf-3-c2", "question": "What are the common viral causes of myocarditis?", "answer": "Coxsackie B, adenovirus, parvovirus B19, HHV-6, EBV and influenza."},
+            {"id": "hf-3-c3", "question": "Which bacterial toxin infection classically causes myocarditis?", "answer": "Diphtheria."},
+            {"id": "hf-3-c4", "question": "Which parasitic infections cause myocarditis?", "answer": "Chagas disease and toxoplasmosis."},
+            {"id": "hf-3-c5", "question": "Which non-infectious causes of myocarditis are important?", "answer": "Kawasaki disease, lupus, JIA, scorpion venom and drugs such as anthracyclines."},
+            {"id": "hf-3-c6", "question": "Which nutritional deficiencies damage the myocardium?", "answer": "Thiamine and selenium deficiency."},
+            {"id": "hf-3-c7", "question": "How does chronic myocarditis lead to heart failure?", "answer": "Immune-mediated damage progresses to dilated cardiomyopathy."},
+            {"id": "hf-3-c8", "question": "What history commonly precedes viral myocarditis?", "answer": "A viral illness 1 to 3 weeks earlier."},
+            {"id": "hf-3-c9", "question": "What are the typical features of acute myocarditis?", "answer": "Heart failure, tachycardia out of proportion to fever, muffled sounds, gallop, arrhythmia or shock."},
+            {"id": "hf-3-c10", "question": "Which blood tests support myocarditis?", "answer": "Raised troponin, CK-MB, natriuretic peptide and inflammatory markers."},
+            {"id": "hf-3-c11", "question": "What are the ECG, chest X-ray and echocardiography findings in myocarditis?", "answer": "Low voltages, ST-T changes or arrhythmia; cardiomegaly; and poor ventricular function."},
+            {"id": "hf-3-c12", "question": "What are the noninvasive and invasive confirmatory tests for myocarditis?", "answer": "Cardiac MRI, and endomyocardial biopsy as the traditional gold standard."},
+            {"id": "hf-3-c13", "question": "How is the viral cause of myocarditis identified?", "answer": "PCR and serology."},
+            {"id": "hf-3-c14", "question": "What is the mainstay of treatment of myocarditis?", "answer": "Intensive supportive care with treatment of heart failure and arrhythmia."},
+            {"id": "hf-3-c15", "question": "What is the role of IVIG and steroids in viral myocarditis?", "answer": "They are sometimes used, but benefit is not firmly proven."},
+            {"id": "hf-3-c16", "question": "What are the options in refractory myocarditis?", "answer": "Mechanical circulatory support and heart transplantation."},
+            {"id": "hf-3-c17", "question": "Which age group has the highest mortality from acute myocarditis?", "answer": "Neonates."}
+          ] }
+        ]
+      },
+      {
+        id: "acquired",
+        name: "Acquired Heart Diseases",
+        subtopics: [
+          { id: "acquired-1", name: "Rheumatic Fever", cards: [
+            {"id": "acquired-1-c1", "question": "What is acute rheumatic fever?", "answer": "A multisystem immune disease following group A streptococcal pharyngitis."},
+            {"id": "acquired-1-c2", "question": "What is the peak age of rheumatic fever?", "answer": "5 to 15 years."},
+            {"id": "acquired-1-c3", "question": "What are the main risk factors for rheumatic fever?", "answer": "Poverty, overcrowding and untreated streptococcal infection."},
+            {"id": "acquired-1-c4", "question": "What is the usual latent period between pharyngitis and rheumatic fever?", "answer": "2 to 3 weeks, but months for chorea."},
+            {"id": "acquired-1-c5", "question": "What is the mechanism of tissue injury in rheumatic fever?", "answer": "Molecular mimicry between streptococcal and host antigens."},
+            {"id": "acquired-1-c6", "question": "What is the pathognomonic histological lesion of rheumatic carditis?", "answer": "Aschoff body."},
+            {"id": "acquired-1-c7", "question": "What are the five major criteria of rheumatic fever?", "answer": "Carditis, arthritis, chorea, erythema marginatum and subcutaneous nodules."},
+            {"id": "acquired-1-c8", "question": "What are the minor criteria of rheumatic fever in a low-risk population?", "answer": "Polyarthralgia, fever of at least 38.5°C, raised ESR or CRP and prolonged PR interval."},
+            {"id": "acquired-1-c9", "question": "How do the major and minor joint criteria differ in moderate or high-risk populations?", "answer": "Monoarthritis or polyarthralgia can be major, and monoarthralgia is minor."},
+            {"id": "acquired-1-c10", "question": "What is the typical pattern of rheumatic arthritis?", "answer": "Painful migratory polyarthritis of large joints."},
+            {"id": "acquired-1-c11", "question": "What are the outcome and drug response of rheumatic arthritis?", "answer": "Non-deforming, with a dramatic response to salicylates."},
+            {"id": "acquired-1-c12", "question": "What is the most serious manifestation of rheumatic fever?", "answer": "Carditis."},
+            {"id": "acquired-1-c13", "question": "What are the features of rheumatic pericarditis?", "answer": "Chest pain, friction rub and effusion."},
+            {"id": "acquired-1-c14", "question": "What is the most commonly affected valve in rheumatic fever?", "answer": "Mitral, followed by aortic."},
+            {"id": "acquired-1-c15", "question": "What is the most common valve lesion in acute rheumatic carditis?", "answer": "Mitral regurgitation."},
+            {"id": "acquired-1-c16", "question": "What is the Carey Coombs murmur?", "answer": "A mid-diastolic apical murmur from acute mitral valvulitis."},
+            {"id": "acquired-1-c17", "question": "What is the classic late valve lesion of rheumatic heart disease?", "answer": "Mitral stenosis."},
+            {"id": "acquired-1-c18", "question": "Which brain structure is involved in Sydenham chorea?", "answer": "Basal ganglia."},
+            {"id": "acquired-1-c19", "question": "What are the features of Sydenham chorea?", "answer": "Involuntary movements, hypotonia and emotional lability, worse with stress and absent in sleep."},
+            {"id": "acquired-1-c20", "question": "What are the characteristics of erythema marginatum?", "answer": "Evanescent, non-itchy pink rings with pale centres on the trunk and proximal limbs, accentuated by heat."},
+            {"id": "acquired-1-c21", "question": "What are the characteristics of the subcutaneous nodules of rheumatic fever?", "answer": "Firm, painless nodules over extensor surfaces, usually with severe carditis."},
+            {"id": "acquired-1-c22", "question": "What combination of criteria diagnoses a first episode of rheumatic fever?", "answer": "Two major, or one major and two minor, with evidence of recent streptococcal infection."},
+            {"id": "acquired-1-c23", "question": "What additional combination diagnoses a recurrence of rheumatic fever?", "answer": "Three minor criteria with evidence of recent streptococcal infection."},
+            {"id": "acquired-1-c24", "question": "In which situations may the usual criteria for rheumatic fever not be required?", "answer": "Isolated chorea or indolent late carditis."},
+            {"id": "acquired-1-c25", "question": "Which tests prove recent streptococcal infection?", "answer": "Throat culture, rapid antigen test, or raised or rising ASO or anti-DNase B titres."},
+            {"id": "acquired-1-c26", "question": "What is the essential cardiac investigation in all suspected cases of rheumatic fever?", "answer": "Echocardiography, which also detects subclinical carditis."},
+            {"id": "acquired-1-c27", "question": "What antibiotic treatment is needed at diagnosis of rheumatic fever?", "answer": "Penicillin to eradicate group A streptococcus."},
+            {"id": "acquired-1-c28", "question": "What is the anti-inflammatory treatment for rheumatic arthritis or mild carditis?", "answer": "Aspirin 80 to 100 mg/kg/day, then tapered over several weeks; naproxen is an alternative."},
+            {"id": "acquired-1-c29", "question": "What drug is used for severe rheumatic carditis?", "answer": "Prednisolone about 2 mg/kg/day, then tapered."},
+            {"id": "acquired-1-c30", "question": "How is Sydenham chorea managed?", "answer": "Reassurance and support; carbamazepine or valproate if severe."},
+            {"id": "acquired-1-c31", "question": "What supportive measures are used in rheumatic carditis with heart failure?", "answer": "Limited activity, heart failure treatment and modest fluid restriction."},
+            {"id": "acquired-1-c32", "question": "Which marker is used to monitor rheumatic disease activity?", "answer": "Serial CRP."},
+            {"id": "acquired-1-c33", "question": "What is primary prevention of rheumatic fever?", "answer": "Appropriate antibiotic treatment of streptococcal pharyngitis, such as oral penicillin V for 10 days."},
+            {"id": "acquired-1-c34", "question": "What is the most effective secondary prophylaxis for rheumatic fever?", "answer": "Intramuscular benzathine penicillin every 3 to 4 weeks."},
+            {"id": "acquired-1-c35", "question": "How long is rheumatic fever prophylaxis given when there was no carditis?", "answer": "5 years or until age 21, whichever is longer."},
+            {"id": "acquired-1-c36", "question": "How long is rheumatic fever prophylaxis given for carditis without residual valve disease?", "answer": "10 years or until age 21, whichever is longer."},
+            {"id": "acquired-1-c37", "question": "How long is rheumatic fever prophylaxis given for carditis with residual valve disease?", "answer": "10 years or until age 40, whichever is longer, sometimes lifelong."},
+            {"id": "acquired-1-c38", "question": "What are the complications of rheumatic fever?", "answer": "Heart failure, arrhythmia, recurrence, chronic rheumatic heart disease and endocarditis."}
+          ] },
+          { id: "acquired-2", name: "Infective Endocarditis", cards: [
+            {"id": "acquired-2-c1", "question": "What is infective endocarditis?", "answer": "Infection of the valvular or mural endocardium."},
+            {"id": "acquired-2-c2", "question": "What are the major cardiac risk factors for endocarditis?", "answer": "Congenital heart disease, prosthetic material, previous endocarditis and rheumatic heart disease."},
+            {"id": "acquired-2-c3", "question": "What is the classic organism of subacute endocarditis?", "answer": "Viridans streptococci."},
+            {"id": "acquired-2-c4", "question": "What is the most common organism in acute or postoperative endocarditis?", "answer": "Staphylococci, especially Staphylococcus aureus in acute disease."},
+            {"id": "acquired-2-c5", "question": "Which organisms form the HACEK group?", "answer": "Haemophilus, Aggregatibacter, Cardiobacterium, Eikenella and Kingella."},
+            {"id": "acquired-2-c6", "question": "Which endocarditis organisms are linked to genitourinary or gut sources, drug injection and immunodeficiency?", "answer": "Enterococci, Pseudomonas or staphylococci, and fungi respectively."},
+            {"id": "acquired-2-c7", "question": "How does a vegetation develop?", "answer": "Turbulent flow injures endocardium, and bacteraemia seeds the resulting platelet-fibrin deposit."},
+            {"id": "acquired-2-c8", "question": "What are the systemic features of endocarditis?", "answer": "Prolonged fever, malaise, anorexia, weight loss, pallor, arthralgia and splenomegaly."},
+            {"id": "acquired-2-c9", "question": "What is the key cardiac sign of endocarditis?", "answer": "A new or changing murmur."},
+            {"id": "acquired-2-c10", "question": "How do Osler nodes differ from Janeway lesions?", "answer": "Osler nodes are painful finger or toe nodules; Janeway lesions are painless palm or sole macules."},
+            {"id": "acquired-2-c11", "question": "What are the other peripheral signs of endocarditis?", "answer": "Splinter haemorrhages, petechiae, Roth spots and late clubbing."},
+            {"id": "acquired-2-c12", "question": "What renal and neurological manifestations may occur in endocarditis?", "answer": "Haematuria from glomerulonephritis, and stroke or intracranial haemorrhage."},
+            {"id": "acquired-2-c13", "question": "What is the most important investigation before antibiotics are started in suspected endocarditis?", "answer": "At least three blood cultures."},
+            {"id": "acquired-2-c14", "question": "What other laboratory findings occur in endocarditis?", "answer": "Anaemia, leukocytosis, raised ESR and CRP, haematuria and low complement."},
+            {"id": "acquired-2-c15", "question": "Does a normal echocardiogram exclude endocarditis?", "answer": "No."},
+            {"id": "acquired-2-c16", "question": "What are the two major Duke criteria?", "answer": "Typical positive blood cultures and evidence of endocardial involvement."},
+            {"id": "acquired-2-c17", "question": "What are the minor Duke criteria?", "answer": "Predisposition, fever, vascular phenomena, immunological phenomena and microbiological evidence short of major criteria."},
+            {"id": "acquired-2-c18", "question": "What combinations of Duke criteria give a definite clinical diagnosis?", "answer": "Two major, one major and three minor, or five minor criteria."},
+            {"id": "acquired-2-c19", "question": "What is the principle of antibiotic treatment in endocarditis?", "answer": "Prolonged intravenous bactericidal therapy, usually 4 to 6 weeks."},
+            {"id": "acquired-2-c20", "question": "What should empirical therapy for endocarditis cover?", "answer": "Streptococci and staphylococci, for example vancomycin with gentamicin, adjusted to cultures."},
+            {"id": "acquired-2-c21", "question": "What are the indications for surgery in endocarditis?", "answer": "Heart failure, abscess, uncontrolled infection, large vegetation, embolism or infected prosthetic material."},
+            {"id": "acquired-2-c22", "question": "What is the most important daily measure to prevent endocarditis?", "answer": "Good dental and oral hygiene."},
+            {"id": "acquired-2-c23", "question": "Which patients need antibiotic prophylaxis before high-risk dental procedures?", "answer": "Prosthetic material, previous endocarditis, unrepaired cyanotic disease, recent or incompletely repaired defects and transplant valvulopathy."},
+            {"id": "acquired-2-c24", "question": "What is the standard dental prophylaxis against endocarditis?", "answer": "Amoxicillin 50 mg/kg, maximum 2 g, 30 to 60 minutes before the procedure."}
+          ] }
+        ]
+      },
+      {
+        id: "rhythm",
+        name: "Cardiac Rhythm Disorders and Syncope",
+        subtopics: [
+          { id: "rhythm-1", name: "Cardiac Arrhythmias", cards: [
+            {"id": "rhythm-1-c1", "question": "What is sinus arrhythmia?", "answer": "A normal rise in heart rate during inspiration and fall during expiration."},
+            {"id": "rhythm-1-c2", "question": "Which maternal antibodies cause congenital complete heart block?", "answer": "Anti-Ro and anti-La."},
+            {"id": "rhythm-1-c3", "question": "What are the possible fetal and later presentations of congenital complete heart block?", "answer": "Hydrops or fetal death, neonatal heart failure, or later syncope."},
+            {"id": "rhythm-1-c4", "question": "What is the treatment of symptomatic complete heart block?", "answer": "Permanent pacemaker."},
+            {"id": "rhythm-1-c5", "question": "How do Romano-Ward and Jervell and Lange-Nielsen syndromes differ?", "answer": "Romano-Ward is autosomal dominant without deafness; Jervell and Lange-Nielsen is recessive with deafness."},
+            {"id": "rhythm-1-c6", "question": "What are the acquired causes of long QT?", "answer": "Hypokalaemia, hypocalcaemia, hypomagnesaemia and drugs such as macrolides or azole antifungals."},
+            {"id": "rhythm-1-c7", "question": "How does long QT syndrome present?", "answer": "Exercise or startle-related syncope, seizures or sudden death."},
+            {"id": "rhythm-1-c8", "question": "What corrected QT value is clearly prolonged?", "answer": "Above 0.47 seconds."},
+            {"id": "rhythm-1-c9", "question": "How is long QT syndrome treated?", "answer": "Beta blocker, trigger avoidance and a defibrillator in high-risk patients."}
+          ] },
+          { id: "rhythm-2", name: "Supraventricular Tachycardia (SVT)", cards: [
+            {"id": "rhythm-2-c1", "question": "What is the most common symptomatic arrhythmia in children?", "answer": "Supraventricular tachycardia."},
+            {"id": "rhythm-2-c2", "question": "What is the usual heart rate in infant SVT?", "answer": "About 220 to 300 beats per minute."},
+            {"id": "rhythm-2-c3", "question": "What is the usual mechanism of childhood SVT?", "answer": "Re-entry involving the AV node and an accessory pathway."},
+            {"id": "rhythm-2-c4", "question": "What are the causes of SVT?", "answer": "Mostly idiopathic; also Ebstein anomaly, myocarditis, cardiomyopathy, surgery, drugs and electrolyte imbalance."},
+            {"id": "rhythm-2-c5", "question": "What is the consequence of fetal SVT?", "answer": "Hydrops fetalis."},
+            {"id": "rhythm-2-c6", "question": "How does SVT present in infants and older children?", "answer": "Infants have pallor, poor feeding or heart failure; children have palpitations, chest pain or syncope."},
+            {"id": "rhythm-2-c7", "question": "What are the ECG features of SVT?", "answer": "Regular narrow-complex tachycardia with absent or abnormal P waves."},
+            {"id": "rhythm-2-c8", "question": "What do the ECG features of Wolff-Parkinson-White syndrome include?", "answer": "Short PR interval, delta wave and wide QRS in sinus rhythm."},
+            {"id": "rhythm-2-c9", "question": "What is the first-line manoeuvre for stable SVT?", "answer": "Vagal stimulation: ice to the face in infants and Valsalva in children."},
+            {"id": "rhythm-2-c10", "question": "What is the drug of choice for stable SVT?", "answer": "Adenosine 0.1 mg/kg rapid IV with saline flush, then 0.2 mg/kg if needed."},
+            {"id": "rhythm-2-c11", "question": "What is the treatment of haemodynamically unstable SVT?", "answer": "Synchronised cardioversion, 0.5 to 1 J/kg, then 2 J/kg."},
+            {"id": "rhythm-2-c12", "question": "Which drug may be used for refractory SVT?", "answer": "Amiodarone."},
+            {"id": "rhythm-2-c13", "question": "Which drugs are used to prevent recurrence of SVT?", "answer": "Propranolol, flecainide or sotalol."},
+            {"id": "rhythm-2-c14", "question": "What is the definitive treatment of persistent WPW-related SVT?", "answer": "Catheter ablation of the accessory pathway."},
+            {"id": "rhythm-2-c15", "question": "What is the prognosis of SVT beginning in early infancy?", "answer": "Most resolve by 1 year, although some recur later."}
+          ] },
+          { id: "rhythm-3", name: "Syncope", cards: [
+            {"id": "rhythm-3-c1", "question": "What is syncope?", "answer": "Transient loss of consciousness due to reduced cerebral perfusion."},
+            {"id": "rhythm-3-c2", "question": "What is the most common type of syncope in adolescents?", "answer": "Vasovagal."},
+            {"id": "rhythm-3-c3", "question": "What are the typical triggers and prodrome of vasovagal syncope?", "answer": "Standing, fright or crowding, preceded by nausea, sweating and dizziness."},
+            {"id": "rhythm-3-c4", "question": "What are the cardiac causes of syncope?", "answer": "SVT, heart block, aortic stenosis, hypertrophic cardiomyopathy and long QT."},
+            {"id": "rhythm-3-c5", "question": "What are the red flags for cardiac syncope?", "answer": "Exertional syncope, palpitations and family history of sudden death."},
+            {"id": "rhythm-3-c6", "question": "Which investigation should every child with syncope have?", "answer": "A 12-lead ECG."},
+            {"id": "rhythm-3-c7", "question": "How is syncope managed?", "answer": "Careful history and examination, then treatment of the cause."}
+          ] }
+        ]
+      },
+      {
+        id: "ph",
+        name: "Pulmonary Hypertension",
+        subtopics: [
+          { id: "ph-1", name: "Pulmonary Hypertension", cards: [
+            {"id": "ph-1-c1", "question": "How is pulmonary hypertension defined?", "answer": "Mean pulmonary artery pressure above 20 mmHg at rest."},
+            {"id": "ph-1-c2", "question": "What are the causes of pulmonary arterial hypertension?", "answer": "Idiopathic, familial, congenital shunts and persistent pulmonary hypertension of the newborn."},
+            {"id": "ph-1-c3", "question": "What causes pulmonary venous hypertension?", "answer": "Left heart disease and pulmonary vein stenosis or compression."},
+            {"id": "ph-1-c4", "question": "Which respiratory conditions cause pulmonary hypertension?", "answer": "Chronic lung disease, bronchopulmonary dysplasia, interstitial lung disease and obstructive sleep apnoea."},
+            {"id": "ph-1-c5", "question": "Which drugs are used in pulmonary hypertension?", "answer": "Inhaled nitric oxide, sildenafil, prostacyclin analogues, bosentan and sometimes anticoagulants."},
+            {"id": "ph-1-c6", "question": "What is the surgical option for advanced pulmonary hypertension?", "answer": "Lung or heart-lung transplantation."}
+          ] }
+        ]
+      },
+      {
+        id: "compare",
+        name: "Comparison and Summary",
+        subtopics: [
+          { id: "compare-1", name: "Comparison and Summary", cards: [
+            {"id": "compare-1-c1", "question": "Which murmurs distinguish VSD, ASD and PDA?", "answer": "VSD is pansystolic, ASD is ejection systolic with fixed split S2, and PDA is continuous."},
+            {"id": "compare-1-c2", "question": "Which ECG patterns distinguish large VSD, ASD and PDA?", "answer": "VSD gives biventricular, ASD right ventricular, and PDA left ventricular hypertrophy."},
+            {"id": "compare-1-c3", "question": "How does murmur radiation differ between aortic and pulmonary stenosis?", "answer": "Aortic radiates to the neck, and pulmonary to the back."},
+            {"id": "compare-1-c4", "question": "How do Fallot and TGA differ in timing of cyanosis?", "answer": "Fallot usually presents later in infancy, and TGA in the first days of life."},
+            {"id": "compare-1-c5", "question": "How do the lung fields differ between Fallot and TGA?", "answer": "Oligaemic in Fallot and plethoric in TGA."},
+            {"id": "compare-1-c6", "question": "How does ventricular dysfunction differ among the cardiomyopathies?", "answer": "Dilated is mainly systolic; hypertrophic and restrictive are mainly diastolic."},
+            {"id": "compare-1-c7", "question": "What are the main causes of oligaemic lung fields?", "answer": "Fallot, pulmonary atresia or severe stenosis, tricuspid atresia with restricted flow, Ebstein anomaly and Eisenmenger syndrome."},
+            {"id": "compare-1-c8", "question": "What are the main causes of pulmonary plethora?", "answer": "VSD, ASD, PDA, AVSD, TGA, truncus arteriosus and unobstructed TAPVR."},
+            {"id": "compare-1-c9", "question": "Which lesions have duct-dependent pulmonary flow?", "answer": "Pulmonary atresia, critical pulmonary stenosis, severe Fallot, and some tricuspid atresia and Ebstein cases."},
+            {"id": "compare-1-c10", "question": "Which lesions have duct-dependent systemic flow?", "answer": "Hypoplastic left heart, critical aortic stenosis, critical coarctation and interrupted aortic arch."},
+            {"id": "compare-1-c11", "question": "How do pulses help distinguish coarctation, interrupted arch and hypoplastic left heart?", "answer": "Coarctation has weak femorals; interrupted arch often also has a weak left arm pulse; hypoplastic left heart has all pulses weak."},
+            {"id": "compare-1-c12", "question": "What are situs solitus, situs inversus and dextrocardia?", "answer": "Normal organ arrangement, mirror-image arrangement, and a right-sided heart with rightward apex."}
+          ] }
+        ]
+      }
+    ]
+  };
+
+  /* ============================================================
+     2. APPLICATION STATE
+     ============================================================ */
+  /* Storage wrapper: uses localStorage when the viewer allows it; otherwise falls
+     back to window.name (survives reloads within the same tab). If neither
+     persists across sessions a notice is shown in the footer. */
+  const store = (function(){
+    let ls = null;
+    try{
+      const k = "__hl_test__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      ls = window.localStorage;
+    }catch(e){ ls = null; }
+    function readName(){
+      try{ const o = JSON.parse(window.name); return (o && o.__hl) ? o.__hl : {}; }
+      catch(e){ return {}; }
+    }
+    function writeName(obj){
+      try{ window.name = JSON.stringify({ __hl: obj }); }catch(e){}
+    }
+    return {
+      persistent: !!ls,
+      get(key){
+        if(ls){ try{ return ls.getItem(key); }catch(e){} }
+        const v = readName()[key];
+        return v === undefined ? null : v;
+      },
+      set(key, val){
+        if(ls){ try{ ls.setItem(key, val); return; }catch(e){} }
+        const o = readName(); o[key] = val; writeName(o);
+      }
+    };
+  })();
+
+  const STORAGE_KEY = "highlighter_cardiovascular_progress_v1";
+  const THEME_KEY = "highlighter_cardiovascular_theme_v1";
+
+  let progress = loadProgress();
+
+  const state = {
+    view: "home",
+    topicId: null,
+    subtopicId: null,
+    cardIndex: 0,
+    answerShown: false,
+    studyOrigin: "topic" // "topic" | "history" — where Back/Back-to-topics should return to
+  };
+
+  function loadProgress(){
+    try{
+      const raw = store.get(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ /* corrupted or unavailable storage — start fresh */ }
+    return { cards: {} }; // cards[cardId] = "known" | "review"
+  }
+
+  function saveProgress(){
+    try{ store.set(STORAGE_KEY, JSON.stringify(progress)); }
+    catch(e){ /* storage unavailable — progress stays in-memory only */ }
+  }
+
+  /* ============================================================
+     3. DATA HELPERS
+     ============================================================ */
+  function getTopic(topicId){ return DATA.topics.find(t => t.id === topicId); }
+  const PARTS = {
+    "rhythm-1": [["Sinus Arrhythmia",1],["Congenital Complete Heart Block",3],["Long QT Syndrome",5]],
+    "hf-1": [["Heart Failure",27],["Digoxin Toxicity",7]],
+    "hf-2": [["Dilated Cardiomyopathy",5],["Hypertrophic Cardiomyopathy",7],["Restrictive Cardiomyopathy",3]],
+    "congenital-1": [["The Cyanotic Newborn",11],["Tetralogy of Fallot",31],["Transposition of the Great Arteries",11],["Tricuspid and Pulmonary Atresia",6],["Truncus Arteriosus and Single Ventricle",3],["Ebstein Anomaly",4],["Total Anomalous Pulmonary Venous Return",7],["Hypoplastic Left Heart Syndrome",3]],
+    "congenital-2": [["Ventricular Septal Defect",21],["Eisenmenger Syndrome",11],["Atrial Septal Defect",17],["Patent Ductus Arteriosus",14],["Atrioventricular Septal Defect",7],["Coarctation of the Aorta",19],["Aortic Stenosis",13],["Pulmonary Stenosis",8]]
+  };
+  DATA.topics.forEach(t => t.subtopics.forEach(sub => {
+    if(!PARTS[sub.id]) return;
+    let start = 0;
+    sub.parts = PARTS[sub.id].map(([name, n], i) => ({ id: sub.id + "-p" + i, name, parentId: sub.id, cards: sub.cards.slice(start, start += n) }));
+  }));
+  function getSubtopic(topicId, subId){ return getTopic(topicId).subtopics.flatMap(s => [s, ...(s.parts || [])]).find(s => s.id === subId); }
+  function allCardsOfTopic(topic){ return topic.subtopics.flatMap(s => s.cards); }
+  function allCards(){ return DATA.topics.flatMap(t => allCardsOfTopic(t)); }
+
+  function cardStatus(cardId){ return progress.cards[cardId] || null; }
+
+  // Last-viewed card per subtopic, so a learner who leaves mid-way resumes there.
+  function getSavedPos(subId, total){
+    const p = progress.pos && progress.pos[subId];
+    return (Number.isInteger(p) && p > 0 && p < total) ? p : 0;
+  }
+  function savePos(subId, index){
+    if(!progress.pos) progress.pos = {};
+    if(index > 0) progress.pos[subId] = index; else delete progress.pos[subId];
+    saveProgress();
+  }
+
+  function subtopicStats(sub){
+    const total = sub.cards.length;
+    const seen = sub.cards.filter(c => cardStatus(c.id)).length;
+    const known = sub.cards.filter(c => cardStatus(c.id) === "known").length;
+    return { total, seen, known, pct: total ? Math.round((seen/total)*100) : 0 };
+  }
+
+  function topicStats(topic){
+    const cards = allCardsOfTopic(topic);
+    const total = cards.length;
+    const seen = cards.filter(c => cardStatus(c.id)).length;
+    const known = cards.filter(c => cardStatus(c.id) === "known").length;
+    return { total, seen, known, pct: total ? Math.round((seen/total)*100) : 0, complete: total > 0 && seen === total };
+  }
+
+  function overallStats(){
+    const cards = allCards();
+    const total = cards.length;
+    const reviewed = cards.filter(c => cardStatus(c.id)).length;
+    const needReview = cards.filter(c => cardStatus(c.id) === "review").length;
+    const topicsDone = DATA.topics.filter(t => topicStats(t).complete).length;
+    return {
+      total, reviewed, needReview, topicsDone,
+      pct: total ? Math.round((reviewed/total)*100) : 0
+    };
+  }
+
+  /* ============================================================
+     4. VIEW / NAVIGATION
+     ============================================================ */
+  const views = {
+    home: document.getElementById("view-home"),
+    topic: document.getElementById("view-topic"),
+    study: document.getElementById("view-study"),
+    history: document.getElementById("view-history"),
+    complete: document.getElementById("view-complete")
+  };
+
+  function showView(name){
+    Object.values(views).forEach(v => v.classList.remove("active"));
+    views[name].classList.add("active");
+    state.view = name;
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function goHome(){
+    renderHome();
+    showView("home");
+  }
+
+  function goTopic(topicId, parentId){
+    state.topicId = topicId;
+    state.parentId = parentId || null;
+    renderTopic(topicId);
+    showView("topic");
+  }
+
+  function goStudy(topicId, subId, resumeIndex, origin){
+    state.topicId = topicId;
+    let sub = getSubtopic(topicId, subId);
+    // Search and history point at a card in the whole group: open its own part.
+    if(sub.parts && resumeIndex !== undefined){
+      const card = sub.cards[resumeIndex];
+      sub = sub.parts.find(part => part.cards.includes(card));
+      resumeIndex = sub.cards.indexOf(card);
+      subId = sub.id;
+    }
+    state.subtopicId = subId;
+    state.cardIndex = (resumeIndex === undefined || resumeIndex === null)
+      ? getSavedPos(subId, sub.cards.length)
+      : resumeIndex;
+    state.answerShown = false;
+    state.studyOrigin = origin || "topic";
+    renderStudy();
+    showView("study");
+  }
+
+  function goHistory(){
+    renderHistory();
+    showView("history");
+  }
+
+  // Returns to wherever the current study session was opened from.
+  function goBackFromStudy(){
+    if(state.studyOrigin === "history"){ goHistory(); }
+    else{ goTopic(state.topicId, getSubtopic(state.topicId, state.subtopicId).parentId); }
+  }
+
+  /* ============================================================
+     5. RENDER: HOME
+     ============================================================ */
+  function renderHome(){
+    const o = overallStats();
+    document.getElementById("overallPct").textContent = o.pct + "%";
+    document.getElementById("overallBar").style.width = o.pct + "%";
+    document.getElementById("statTopicsDone").textContent = o.topicsDone;
+    document.getElementById("statReviewed").textContent = o.reviewed;
+    document.getElementById("statNeedReview").textContent = o.needReview;
+
+    const grid = document.getElementById("topicGrid");
+    grid.innerHTML = "";
+    DATA.topics.forEach(topic => {
+      const stats = topicStats(topic);
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "topic-card";
+      card.setAttribute("aria-label", topic.name + ", " + stats.total + " flashcards, " + stats.pct + "% complete");
+      card.innerHTML = `
+        <div class="topic-name">${escapeHtml(topic.name)}</div>
+        <div class="topic-meta">
+          <span>${stats.total} cards</span>
+          <span class="meta-pct">${stats.pct}%</span>
+          ${stats.complete ? '<span class="meta-done">Completed</span>' : ""}
+        </div>
+        <div class="mini-track"><div class="mini-fill" style="width:${stats.pct}%"></div></div>
+      `;
+      card.addEventListener("click", () => goTopic(topic.id));
+      grid.appendChild(card);
+    });
+  }
+
+  /* ============================================================
+     6. RENDER: TOPIC (subtopics)
+     ============================================================ */
+  function renderTopic(topicId){
+    const topic = getTopic(topicId);
+    const parent = state.parentId ? getSubtopic(topicId, state.parentId) : null;
+    const items = parent ? parent.parts : topic.subtopics;
+    const tStats = parent ? subtopicStats(parent) : topicStats(topic);
+    document.getElementById("topicTitle").textContent = parent ? parent.name : topic.name;
+    document.getElementById("topicSub").textContent = tStats.total + " flashcards across " + items.length + " subtopics.";
+
+    const list = document.getElementById("subList");
+    list.innerHTML = "";
+    items.forEach(sub => {
+      const stats = subtopicStats(sub);
+      const isEmpty = sub.cards.length === 0;
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "sub-card";
+      if(isEmpty){ row.disabled = true; row.style.opacity = ".55"; row.style.cursor = "default"; }
+      row.setAttribute("aria-label", sub.name + ", " + (isEmpty ? "coming soon" : sub.cards.length + " cards, " + stats.pct + "% complete"));
+      row.innerHTML = `
+        <div class="sub-card-name">${escapeHtml(sub.name)}</div>
+        <div class="topic-meta">
+          ${isEmpty
+            ? '<span>Coming soon</span>'
+            : `<span>${sub.cards.length} cards</span><span class="meta-pct">${stats.pct}%</span>${getSavedPos(sub.id, sub.cards.length) ? '<span class="meta-done">Resume at card ' + (getSavedPos(sub.id, sub.cards.length)+1) + '</span>' : ''}`}
+        </div>
+        ${isEmpty ? "" : '<div class="mini-track"><div class="mini-fill" style="width:'+stats.pct+'%"></div></div>'}
+      `;
+      if(!isEmpty){ row.addEventListener("click", () => sub.parts ? goTopic(topicId, sub.id) : goStudy(topicId, sub.id, undefined, "topic")); }
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("backToHome").addEventListener("click", () => state.parentId ? goTopic(state.topicId) : goHome());
+  document.getElementById("backToTopic").addEventListener("click", goBackFromStudy);
+  document.getElementById("viewHistoryBtn").addEventListener("click", goHistory);
+  document.getElementById("backToHomeFromHistory").addEventListener("click", goHome);
+
+  /* ============================================================
+     7. RENDER: STUDY (flashcards)
+     ============================================================ */
+  function currentSub(){ return getSubtopic(state.topicId, state.subtopicId); }
+  function currentCard(){ return currentSub().cards[state.cardIndex]; }
+
+  function renderStudy(){
+    const sub = currentSub();
+    document.getElementById("studySubtitle").textContent = sub.name;
+    renderCardFace();
+  }
+
+  function renderCardFace(){
+    const sub = currentSub();
+    const card = currentCard();
+    const total = sub.cards.length;
+
+    savePos(state.subtopicId, state.cardIndex);
+    document.getElementById("cardCounter").textContent = "Card " + (state.cardIndex+1) + " of " + total;
+    document.getElementById("studyBar").style.width = Math.round(((state.cardIndex+1)/total)*100) + "%";
+    document.getElementById("questionText").textContent = card.question;
+    document.getElementById("answerText").textContent = card.answer;
+
+    const answerBlock = document.getElementById("answerBlock");
+    const showBtn = document.getElementById("showAnswerBtn");
+    const judgeRow = document.getElementById("judgeRow");
+    const navRow = document.getElementById("navRow");
+
+    state.answerShown = false;
+    answerBlock.classList.remove("shown");
+    showBtn.style.display = "flex";
+    judgeRow.style.display = "none";
+    navRow.style.display = "none";
+
+    // re-trigger card entrance animation
+    const flashcard = document.getElementById("flashcard");
+    flashcard.style.animation = "none";
+    void flashcard.offsetWidth;
+    flashcard.style.animation = "";
+
+    updateJudgeButtonStates();
+    updateNavButtonStates();
+  }
+
+  function updateJudgeButtonStates(){
+    const status = cardStatus(currentCard().id);
+    document.getElementById("markKnownBtn").classList.toggle("active", status === "known");
+    document.getElementById("markReviewBtn").classList.toggle("active", status === "review");
+  }
+
+  function updateNavButtonStates(){
+    const sub = currentSub();
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    prevBtn.disabled = state.cardIndex === 0;
+    prevBtn.classList.toggle("btn-disabled", state.cardIndex === 0);
+    nextBtn.textContent = (state.cardIndex === sub.cards.length - 1) ? "Finish" : "Next";
+  }
+
+  document.getElementById("showAnswerBtn").addEventListener("click", () => {
+    state.answerShown = true;
+    document.getElementById("answerBlock").classList.add("shown");
+    document.getElementById("showAnswerBtn").style.display = "none";
+    document.getElementById("judgeRow").style.display = "grid";
+    document.getElementById("navRow").style.display = "grid";
+  });
+
+  function markCard(status){
+    const card = currentCard();
+    const prior = cardStatus(card.id);
+    progress.cards[card.id] = (prior === status) ? null : status; // toggle off if tapped again
+    if(progress.cards[card.id] === null) delete progress.cards[card.id];
+    saveProgress();
+    updateJudgeButtonStates();
+  }
+
+  document.getElementById("markKnownBtn").addEventListener("click", () => markCard("known"));
+  document.getElementById("markReviewBtn").addEventListener("click", () => markCard("review"));
+
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    if(state.cardIndex > 0){
+      state.cardIndex -= 1;
+      renderCardFace();
+    }
+  });
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const sub = currentSub();
+    if(state.cardIndex < sub.cards.length - 1){
+      state.cardIndex += 1;
+      renderCardFace();
+    } else {
+      savePos(state.subtopicId, 0);
+      renderComplete();
+      showView("complete");
+    }
+  });
+
+  // keyboard support during study
+  document.addEventListener("keydown", (e) => {
+    if(state.view !== "study") return;
+    if(e.key === " " || e.key === "Enter"){
+      if(!state.answerShown){
+        e.preventDefault();
+        document.getElementById("showAnswerBtn").click();
+      }
+    } else if(e.key === "ArrowRight" && state.answerShown){
+      document.getElementById("nextBtn").click();
+    } else if(e.key === "ArrowLeft" && state.answerShown){
+      document.getElementById("prevBtn").click();
+    }
+  });
+
+  /* ============================================================
+     8. RENDER: COMPLETION SCREEN
+     ============================================================ */
+  function renderComplete(){
+    const sub = currentSub();
+    const known = sub.cards.filter(c => cardStatus(c.id) === "known").length;
+    const review = sub.cards.filter(c => cardStatus(c.id) === "review").length;
+    const reviewed = sub.cards.filter(c => cardStatus(c.id)).length;
+    const pct = Math.round((reviewed / sub.cards.length) * 100);
+
+    document.getElementById("completeSub").textContent = "You finished “" + sub.name + "”.";
+    document.getElementById("cReviewed").textContent = reviewed;
+    document.getElementById("cKnown").textContent = known;
+    document.getElementById("cReview").textContent = review;
+    document.getElementById("completePct").style.width = pct + "%";
+    document.getElementById("backToTopicsBtn").textContent =
+      state.studyOrigin === "history" ? "Back to History" : "Back to Topics";
+  }
+
+  document.getElementById("reviewAgainBtn").addEventListener("click", () => {
+    goStudy(state.topicId, state.subtopicId, 0, state.studyOrigin);
+  });
+  document.getElementById("backToTopicsBtn").addEventListener("click", goBackFromStudy);
+
+  /* ============================================================
+     8b. RENDER: HISTORY (cards needing review)
+     ============================================================ */
+  function renderHistory(){
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    const items = [];
+    DATA.topics.forEach(topic => {
+      topic.subtopics.forEach(sub => {
+        sub.cards.forEach((card, idx) => {
+          if(cardStatus(card.id) === "review"){
+            items.push({ topic, sub, card, idx });
+          }
+        });
+      });
+    });
+
+    document.getElementById("historySub").textContent = items.length
+      ? items.length + " card" + (items.length === 1 ? "" : "s") + " marked as needing review."
+      : "No cards are currently marked as needing review.";
+
+    if(items.length === 0){
+      list.innerHTML = '<div class="history-empty">You have no cards marked as needing review — nice work. Mark a card "Needs Review" while studying to have it show up here.</div>';
+      return;
+    }
+
+    items.forEach(item => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "history-item";
+      el.setAttribute("aria-label", "Review: " + item.card.question);
+      el.innerHTML = `
+        <span class="hist-path">${escapeHtml(item.topic.name)} › ${escapeHtml(item.sub.name)}</span>
+        <span class="hist-q">${escapeHtml(item.card.question)}</span>
+      `;
+      el.addEventListener("click", () => goStudy(item.topic.id, item.sub.id, item.idx, "history"));
+      list.appendChild(el);
+    });
+  }
+
+  /* ============================================================
+     9. SEARCH
+     ============================================================ */
+  const searchInput = document.getElementById("searchInput");
+  const searchResults = document.getElementById("searchResults");
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.trim().toLowerCase();
+    searchResults.innerHTML = "";
+    if(q.length < 2){ return; }
+
+    const hits = [];
+    DATA.topics.forEach(topic => {
+      if(topic.name.toLowerCase().includes(q)){
+        hits.push({ label: topic.name, path: "Topic", action: () => goTopic(topic.id) });
+      }
+      topic.subtopics.forEach(sub => {
+        if(sub.cards.length === 0) return; // nothing to study yet
+        if(sub.name.toLowerCase().includes(q)){
+          hits.push({ label: sub.name, path: topic.name, action: () => goStudy(topic.id, sub.id) });
+        }
+        sub.cards.forEach((card, idx) => {
+          if(card.question.toLowerCase().includes(q) || card.answer.toLowerCase().includes(q)){
+            hits.push({
+              label: card.question,
+              path: topic.name + " › " + sub.name,
+              action: () => goStudy(topic.id, sub.id, idx)
+            });
+          }
+        });
+      });
+    });
+
+    if(hits.length === 0){
+      searchResults.innerHTML = '<div class="search-empty">No matches found.</div>';
+      return;
+    }
+
+    hits.slice(0, 8).forEach(hit => {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "search-hit";
+      el.innerHTML = `<span class="hit-path">${escapeHtml(hit.path)}</span><span class="hit-main">${escapeHtml(hit.label)}</span>`;
+      el.addEventListener("click", () => {
+        hit.action();
+        searchInput.value = "";
+        searchResults.innerHTML = "";
+      });
+      searchResults.appendChild(el);
+    });
+  });
+
+  /* ============================================================
+     10. THEME MANAGEMENT
+     ============================================================ */
+  function applyTheme(theme){
+    document.documentElement.setAttribute("data-theme", theme);
+    const icon = document.getElementById("themeIcon");
+    icon.innerHTML = theme === "dark"
+      ? '<circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6"/><path d="M12 2.5V5M12 19V21.5M4.2 4.2L6 6M18 18L19.8 19.8M2.5 12H5M19 12H21.5M4.2 19.8L6 18M18 6L19.8 4.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'
+      : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
+
+  function loadTheme(){
+    try{ return store.get(THEME_KEY) || "light"; }
+    catch(e){ return "light"; }
+  }
+
+  function saveTheme(theme){
+    try{ store.set(THEME_KEY, theme); }
+    catch(e){ /* unavailable */ }
+  }
+
+  let currentTheme = loadTheme();
+  applyTheme(currentTheme);
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    saveTheme(currentTheme);
+  });
+
+  /* ============================================================
+     11. UTILITIES
+     ============================================================ */
+  function escapeHtml(str){
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* ============================================================
+     12. INIT
+     ============================================================ */
+  if(!store.persistent){ document.getElementById("storageNote").style.display = "block"; }
+  renderHome();
+  showView("home");
+
+})();
+</script>
+
+</body>
+</html>
